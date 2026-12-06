@@ -111,7 +111,6 @@ class GraphQLWebClientConfig {
     }
 }
 
-// SAF-forbindelser som står ubrukt i over 5 minutter blir brutt uten at vi får vite det, så de må kastes før det.
 fun lagSafSelvbetjeningHttpClient(maksTomgangstid: Duration = Duration.ofSeconds(60)): HttpClient =
     HttpClient
         .create(
