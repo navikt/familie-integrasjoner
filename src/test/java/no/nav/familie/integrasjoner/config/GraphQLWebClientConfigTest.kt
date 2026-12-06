@@ -21,15 +21,10 @@ import org.springframework.test.util.ReflectionTestUtils
 import org.springframework.web.reactive.function.client.ClientRequest
 import org.springframework.web.reactive.function.client.ClientResponse
 import org.springframework.web.reactive.function.client.ExchangeFunction
-import org.springframework.web.reactive.function.client.WebClient
-import org.springframework.web.reactive.function.client.bodyToMono
 import reactor.core.publisher.Mono
-import reactor.netty.DisposableServer
 import reactor.netty.http.client.HttpClient
-import reactor.netty.http.server.HttpServer
 import java.net.URI
 import java.time.Duration
-import java.util.concurrent.atomic.AtomicInteger
 
 class GraphQLWebClientConfigTest {
     @Nested
@@ -153,58 +148,16 @@ class GraphQLWebClientConfigTest {
 
     @Nested
     inner class SafSelvbetjeningHttpClient {
-        private var server: DisposableServer? = null
-
-        @AfterEach
-        fun tearDown() {
-            server?.disposeNow()
-        }
-
         @Test
-        fun `skal åpne ny forbindelse når den forrige har stått ubrukt lenger enn maks tomgangstid`() {
-            // Arrange
-            val antallForbindelser = AtomicInteger()
-            val port =
-                HttpServer
-                    .create()
-                    .port(0)
-                    .doOnChannelInit { _, _, _ -> antallForbindelser.incrementAndGet() }
-                    .handle { _, response -> response.sendString(Mono.just("ok")) }
-                    .bindNow()
-                    .also { server = it }
-                    .port()
-            val webClient =
-                WebClient
-                    .builder()
-                    .clientConnector(ReactorClientHttpConnector(lagSafSelvbetjeningHttpClient(maksTomgangstid = Duration.ofMillis(100))))
-                    .baseUrl("http://localhost:$port")
-                    .build()
-
-            // Act
-            webClient
-                .get()
-                .retrieve()
-                .bodyToMono<String>()
-                .block()
-            Thread.sleep(300)
-            webClient
-                .get()
-                .retrieve()
-                .bodyToMono<String>()
-                .block()
-
-            // Assert
-            assertThat(antallForbindelser.get()).isEqualTo(2)
-        }
-
-        @Test
-        fun `skal bruke gzip og 15 sekunders svartimeout i klienten mot SAF`() {
+        fun `skal konfigurere klienten mot SAF selvbetjening med gzip, 60 sekunders idle-timeout og 15 sekunders timeout`() {
             // Arrange + Act
             val builder = GraphQLWebClientConfig().tokenXWebClientBuilder(mockk(), mockk(), mockk())
 
             // Assert
             val connector = ReflectionTestUtils.getField(builder, "connector") as ReactorClientHttpConnector
             val httpClient = ReflectionTestUtils.getField(connector, "httpClient") as HttpClient
+            val connectionPool = httpClient.configuration().connectionProvider().mutate()!!
+            assertThat(ReflectionTestUtils.getField(connectionPool, "maxIdleTime")).isEqualTo(Duration.ofSeconds(60))
             assertThat(httpClient.configuration().isAcceptGzip).isTrue()
             assertThat(httpClient.configuration().responseTimeout()).isEqualTo(Duration.ofSeconds(15))
         }
