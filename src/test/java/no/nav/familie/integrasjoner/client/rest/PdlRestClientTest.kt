@@ -3,7 +3,6 @@ package no.nav.familie.integrasjoner.client.rest
 import io.mockk.every
 import io.mockk.mockk
 import no.nav.familie.felles.tokenklient.entraid.EntraIDRestClientFactory
-import no.nav.familie.integrasjoner.config.FssRestClientTimeout
 import no.nav.familie.integrasjoner.felles.OppslagException
 import no.nav.familie.integrasjoner.geografisktilknytning.PdlHentGeografiskTilknytning
 import no.nav.familie.integrasjoner.personopplysning.PdlGeografiskTilknytningNotFoundException
@@ -22,6 +21,7 @@ import java.net.URI
 
 class PdlRestClientTest {
     private val restClient: RestClient = mockk(relaxed = true)
+    private val restClientBuilder: RestClient.Builder = mockk()
     private val requestBodyUriSpec: RestClient.RequestBodyUriSpec = mockk()
     private val requestBodySpec: RestClient.RequestBodySpec = mockk()
     private val responseSpec: RestClient.ResponseSpec = mockk()
@@ -29,16 +29,18 @@ class PdlRestClientTest {
         mockk {
             every { lagHybridRestKlient(any(), any()) } returns restClient
         }
-    private val fssRestClientTimeout: FssRestClientTimeout =
-        mockk {
-            every { medTimeout(restClient) } returns restClient
-        }
+
+    init {
+        every { restClient.mutate() } returns restClientBuilder
+        every { restClientBuilder.requestFactory(any()) } returns restClientBuilder
+        every { restClientBuilder.build() } returns restClient
+    }
+
     private val pdlRestClient: PdlRestClient =
         PdlRestClient(
             pdlBaseUrl = URI.create("http://pdl"),
             scope = "dummy-scope",
             entraIDRestClientFactory = factory,
-            fssRestClientTimeout = fssRestClientTimeout,
         )
 
     @Test

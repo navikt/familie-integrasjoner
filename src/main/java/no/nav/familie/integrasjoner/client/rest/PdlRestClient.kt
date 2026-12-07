@@ -2,7 +2,8 @@ package no.nav.familie.integrasjoner.client.rest
 
 import io.micrometer.core.instrument.Metrics
 import no.nav.familie.felles.tokenklient.entraid.EntraIDRestClientFactory
-import no.nav.familie.integrasjoner.config.FssRestClientTimeout
+import no.nav.familie.integrasjoner.config.lagJettyHttpClient
+import no.nav.familie.integrasjoner.config.medTimeout
 import no.nav.familie.integrasjoner.felles.OppslagException
 import no.nav.familie.integrasjoner.felles.UriUtil
 import no.nav.familie.integrasjoner.felles.graphqlQuery
@@ -27,6 +28,7 @@ import no.nav.familie.integrasjoner.personopplysning.internal.Person
 import no.nav.familie.integrasjoner.sikkerhet.SikkerhetsContext
 import no.nav.familie.kontrakter.felles.Tema
 import org.slf4j.LoggerFactory
+import org.springframework.beans.factory.DisposableBean
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
@@ -34,22 +36,27 @@ import org.springframework.http.MediaType
 import org.springframework.stereotype.Service
 import org.springframework.web.client.body
 import java.net.URI
+import java.time.Duration
 
 @Service
 class PdlRestClient(
     @Value("\${PDL_URL}") pdlBaseUrl: URI,
     @Value("\${PDL_SCOPE}") scope: String,
     entraIDRestClientFactory: EntraIDRestClientFactory,
-    fssRestClientTimeout: FssRestClientTimeout,
-) {
+) : DisposableBean {
+    private val httpClient = lagJettyHttpClient(PDL_TIMEOUT)
     private val restClient =
-        fssRestClientTimeout.medTimeout(
-            entraIDRestClientFactory.lagHybridRestKlient(scope) { SikkerhetsContext.hentJwt().tokenValue },
-        )
+        entraIDRestClientFactory
+            .lagHybridRestKlient(scope) { SikkerhetsContext.hentJwt().tokenValue }
+            .medTimeout(httpClient, PDL_TIMEOUT)
     private val pdlUri = UriUtil.uri(pdlBaseUrl, PATH_GRAPHQL)
     private val logger = LoggerFactory.getLogger(PdlRestClient::class.java)
     private val secureLogger = LoggerFactory.getLogger("secureLogger")
     private val responsFailure = Metrics.counter("restclient.response.failure", "client", "pdl.personinfo")
+
+    override fun destroy() {
+        httpClient.stop()
+    }
 
     fun hentAdressebeskyttelse(
         personIdent: String,
@@ -270,6 +277,7 @@ class PdlRestClient(
     }
 
     companion object {
+        private val PDL_TIMEOUT = Duration.ofSeconds(60)
         private const val PATH_GRAPHQL = "graphql"
         private val HENT_PERSON = graphqlQuery("/pdl/hentperson-enkel.graphql")
         private val HENT_IDENTER_QUERY = graphqlQuery("/pdl/hentIdenter.graphql")
