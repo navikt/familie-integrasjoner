@@ -111,12 +111,15 @@ class GraphQLWebClientConfig {
     }
 }
 
-private fun lagSafSelvbetjeningHttpClient(): HttpClient =
-    HttpClient
-        .create(
-            ConnectionProvider
-                .builder("saf-selvbetjening")
-                .maxIdleTime(Duration.ofSeconds(60))
-                .build(),
-        ).compress(true)
+private fun lagSafSelvbetjeningHttpClient(): HttpClient {
+    val connectionProvider =
+        ConnectionProvider
+            .builder("saf-selvbetjening")
+            .maxIdleTime(Duration.ofSeconds(60))
+            .build()
+
+    return HttpClient
+        .create(connectionProvider)
+        .compress(true)
         .responseTimeout(Duration.ofSeconds(15))
+}
