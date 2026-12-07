@@ -16,11 +16,15 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
+import org.springframework.http.client.reactive.ReactorClientHttpConnector
+import org.springframework.test.util.ReflectionTestUtils
 import org.springframework.web.reactive.function.client.ClientRequest
 import org.springframework.web.reactive.function.client.ClientResponse
 import org.springframework.web.reactive.function.client.ExchangeFunction
 import reactor.core.publisher.Mono
+import reactor.netty.http.client.HttpClient
 import java.net.URI
+import java.time.Duration
 
 class GraphQLWebClientConfigTest {
     @Nested
@@ -139,6 +143,23 @@ class GraphQLWebClientConfigTest {
             assertThat(capturedFilteredRequest.headers().toSingleValueMap())
                 .containsKey(NavHttpHeaders.NAV_CONSUMER_ID.asString())
                 .containsEntry(NavHttpHeaders.NAV_CONSUMER_ID.asString(), appName)
+        }
+    }
+
+    @Nested
+    inner class SafSelvbetjeningHttpClient {
+        @Test
+        fun `skal konfigurere klienten mot SAF selvbetjening med gzip, 60 sekunders idle-timeout og 15 sekunders timeout`() {
+            // Arrange + Act
+            val builder = GraphQLWebClientConfig().tokenXWebClientBuilder(mockk(), mockk(), mockk())
+
+            // Assert
+            val connector = ReflectionTestUtils.getField(builder, "connector") as ReactorClientHttpConnector
+            val httpClient = ReflectionTestUtils.getField(connector, "httpClient") as HttpClient
+            val connectionPool = httpClient.configuration().connectionProvider().mutate()!!
+            assertThat(ReflectionTestUtils.getField(connectionPool, "maxIdleTime")).isEqualTo(Duration.ofSeconds(60))
+            assertThat(httpClient.configuration().isAcceptGzip).isTrue()
+            assertThat(httpClient.configuration().responseTimeout()).isEqualTo(Duration.ofSeconds(15))
         }
     }
 }
