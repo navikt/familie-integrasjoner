@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
+import org.springframework.http.client.reactive.ReactorClientHttpConnector
 import org.springframework.stereotype.Component
 import org.springframework.web.reactive.function.client.ClientRequest
 import org.springframework.web.reactive.function.client.ClientResponse
@@ -18,6 +19,9 @@ import org.springframework.web.reactive.function.client.ExchangeFilterFunction
 import org.springframework.web.reactive.function.client.ExchangeFunction
 import org.springframework.web.reactive.function.client.WebClient
 import reactor.core.publisher.Mono
+import reactor.netty.http.client.HttpClient
+import reactor.netty.resources.ConnectionProvider
+import java.time.Duration
 
 @Configuration
 class GraphQLWebClientConfig {
@@ -39,6 +43,7 @@ class GraphQLWebClientConfig {
     ): WebClient.Builder =
         WebClient
             .builder()
+            .clientConnector(ReactorClientHttpConnector(lagSafSelvbetjeningHttpClient()))
             .filter(exchangeTokenXBearerTokenFilter)
             .filter(consumerIdFilter)
             .filter(callIdFilter)
@@ -104,4 +109,17 @@ class GraphQLWebClientConfig {
             return next.exchange(filtered)
         }
     }
+}
+
+private fun lagSafSelvbetjeningHttpClient(): HttpClient {
+    val connectionProvider =
+        ConnectionProvider
+            .builder("saf-selvbetjening")
+            .maxIdleTime(Duration.ofSeconds(60))
+            .build()
+
+    return HttpClient
+        .create(connectionProvider)
+        .compress(true)
+        .responseTimeout(Duration.ofSeconds(15))
 }
