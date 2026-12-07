@@ -1,6 +1,7 @@
 package no.nav.familie.integrasjoner.client.rest
 
 import no.nav.familie.felles.tokenklient.entraid.EntraIDRestClientFactory
+import no.nav.familie.integrasjoner.config.FssRestClientTimeout
 import no.nav.familie.integrasjoner.felles.OppslagException
 import no.nav.familie.integrasjoner.førstesidegenerator.domene.PostFørstesideRequest
 import no.nav.familie.integrasjoner.førstesidegenerator.domene.PostFørstesideResponse
@@ -11,7 +12,6 @@ import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Component
 import org.springframework.web.client.HttpStatusCodeException
-import org.springframework.web.client.RestClient
 import org.springframework.web.client.body
 import org.springframework.web.util.UriComponentsBuilder
 import java.net.URI
@@ -21,8 +21,12 @@ class FørstesidegeneratorClient(
     @Value("\${FORSTESIDEGENERATOR_URL}") private val førstesidegeneratorURI: URI,
     @Value("\${FORSTESIDEGENERATOR_SCOPE}") scope: String,
     entraIDRestClientFactory: EntraIDRestClientFactory,
+    fssRestClientTimeout: FssRestClientTimeout,
 ) {
-    private val restClient = entraIDRestClientFactory.lagHybridRestKlient(scope) { SikkerhetsContext.hentJwt().tokenValue }
+    private val restClient =
+        fssRestClientTimeout.medTimeout(
+            entraIDRestClientFactory.lagHybridRestKlient(scope) { SikkerhetsContext.hentJwt().tokenValue },
+        )
 
     fun genererFørsteside(dto: PostFørstesideRequest): PostFørstesideResponse {
         val uri =

@@ -1,6 +1,7 @@
 package no.nav.familie.integrasjoner.client.rest
 
 import no.nav.familie.felles.tokenklient.entraid.EntraIDRestClientFactory
+import no.nav.familie.integrasjoner.config.FssRestClientTimeout
 import no.nav.familie.integrasjoner.dokdist.NullResponseException
 import no.nav.familie.integrasjoner.dokdist.domene.DistribuerJournalpostRequestTo
 import no.nav.familie.integrasjoner.dokdist.domene.DistribuerJournalpostResponseTo
@@ -11,7 +12,6 @@ import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Component
 import org.springframework.web.client.HttpClientErrorException
-import org.springframework.web.client.RestClient
 import org.springframework.web.client.body
 import java.net.URI
 
@@ -20,8 +20,12 @@ class DokdistRestClient(
     @Value("\${DOKDIST_URL}") private val dokdistUri: URI,
     @Value("\${DOKDIST_SCOPE}") scope: String,
     entraIDRestClientFactory: EntraIDRestClientFactory,
+    fssRestClientTimeout: FssRestClientTimeout,
 ) {
-    private val restClient = entraIDRestClientFactory.lagHybridRestKlient(scope) { SikkerhetsContext.hentJwt().tokenValue }
+    private val restClient =
+        fssRestClientTimeout.medTimeout(
+            entraIDRestClientFactory.lagHybridRestKlient(scope) { SikkerhetsContext.hentJwt().tokenValue },
+        )
     val distribuerUri = UriUtil.uri(dokdistUri, PATH_DISTRIBUERJOURNALPOST)
 
     fun distribuerJournalpost(req: DistribuerJournalpostRequestTo): DistribuerJournalpostResponseTo? {

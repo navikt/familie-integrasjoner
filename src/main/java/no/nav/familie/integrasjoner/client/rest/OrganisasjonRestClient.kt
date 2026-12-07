@@ -1,5 +1,6 @@
 package no.nav.familie.integrasjoner.client.rest
 
+import no.nav.familie.integrasjoner.config.FssRestClientTimeout
 import no.nav.familie.integrasjoner.config.incrementLoggFeil
 import no.nav.familie.integrasjoner.felles.OppslagException
 import no.nav.familie.kontrakter.felles.organisasjon.OrganisasjonAdresse
@@ -16,8 +17,11 @@ import java.net.URI
 @Component
 class OrganisasjonRestClient(
     @Value("\${ORGANISASJON_URL}") private val organisasjonUri: URI,
-    @Qualifier("utenAuthHttpClient") private val restClient: RestClient,
+    @Qualifier("utenAuthHttpClient") restClient: RestClient,
+    fssRestClientTimeout: FssRestClientTimeout,
 ) {
+    private val restClient = fssRestClientTimeout.medTimeout(restClient)
+
     private fun nøkkelinfoUri(orgnr: String) =
         UriComponentsBuilder
             .fromUri(organisasjonUri)

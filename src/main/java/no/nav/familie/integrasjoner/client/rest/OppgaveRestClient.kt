@@ -3,6 +3,7 @@ package no.nav.familie.integrasjoner.client.rest
 import io.micrometer.core.instrument.Metrics
 import no.nav.familie.felles.tokenklient.entraid.EntraIDRestClientFactory
 import no.nav.familie.integrasjoner.client.QueryParamUtil.toQueryParams
+import no.nav.familie.integrasjoner.config.FssRestClientTimeout
 import no.nav.familie.integrasjoner.felles.OppslagException
 import no.nav.familie.integrasjoner.oppgave.OppgaveByttEnhetOgTilordnetRessurs
 import no.nav.familie.integrasjoner.oppgave.domene.LIMIT_MOT_OPPGAVE
@@ -36,8 +37,12 @@ class OppgaveRestClient(
     @Value("\${OPPGAVE_URL}") private val oppgaveBaseUrl: URI,
     @Value("\${OPPGAVE_SCOPE}") scope: String,
     entraIDRestClientFactory: EntraIDRestClientFactory,
+    fssRestClientTimeout: FssRestClientTimeout,
 ) {
-    private val restClient = entraIDRestClientFactory.lagHybridRestKlient(scope) { SikkerhetsContext.hentJwt().tokenValue }
+    private val restClient =
+        fssRestClientTimeout.medTimeout(
+            entraIDRestClientFactory.lagHybridRestKlient(scope) { SikkerhetsContext.hentJwt().tokenValue },
+        )
     private val returnerteIngenOppgaver = Metrics.counter("oppslag.oppgave.response", "antall.oppgaver", "ingen")
     private val returnerteMerEnnEnOppgave = Metrics.counter("oppslag.oppgave.response", "antall.oppgaver", "flerEnnEn")
 

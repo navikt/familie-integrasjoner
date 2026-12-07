@@ -2,6 +2,7 @@ package no.nav.familie.integrasjoner.arbeidsfordeling
 
 import io.mockk.every
 import io.mockk.mockk
+import no.nav.familie.integrasjoner.config.FssRestClientTimeout
 import no.nav.familie.integrasjoner.felles.OppslagException
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Nested
@@ -13,12 +14,17 @@ import java.net.URI
 
 class ArbeidsfordelingRestClientTest {
     private val restClient: RestClient = mockk(relaxed = true)
+    private val fssRestClientTimeout: FssRestClientTimeout =
+        mockk {
+            every { medTimeout(restClient) } returns restClient
+        }
     private val responseSpec: RestClient.ResponseSpec = mockk()
 
     private val arbeidsfordelingRestClient: ArbeidsfordelingRestClient =
         ArbeidsfordelingRestClient(
             norg2Uri = URI.create("http://norg2"),
             restClient = restClient,
+            fssRestClientTimeout = fssRestClientTimeout,
         )
 
     @Nested

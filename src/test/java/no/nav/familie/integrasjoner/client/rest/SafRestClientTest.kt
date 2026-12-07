@@ -5,6 +5,7 @@ import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import no.nav.familie.felles.tokenklient.entraid.EntraIDRestClientFactory
+import no.nav.familie.integrasjoner.config.FssRestClientTimeout
 import no.nav.familie.integrasjoner.felles.graphqlQuery
 import no.nav.familie.integrasjoner.journalpost.JournalpostForbiddenException
 import no.nav.familie.integrasjoner.journalpost.internal.SafError
@@ -31,6 +32,10 @@ import java.net.URI
 
 class SafRestClientTest {
     private val restClient: RestClient = mockk()
+    private val fssRestClientTimeout: FssRestClientTimeout =
+        mockk {
+            every { medTimeout(restClient) } returns restClient
+        }
     private val requestBodyUriSpec: RestClient.RequestBodyUriSpec = mockk()
     private val requestBodySpec: RestClient.RequestBodySpec = mockk()
     private val responseSpec: RestClient.ResponseSpec = mockk()
@@ -43,6 +48,7 @@ class SafRestClientTest {
             safBaseUrl = URI.create("http://saf"),
             scope = "dummy-scope",
             entraIDRestClientFactory = factory,
+            fssRestClientTimeout = fssRestClientTimeout,
         )
 
     @BeforeEach

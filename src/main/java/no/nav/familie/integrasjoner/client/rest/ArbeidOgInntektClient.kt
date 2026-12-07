@@ -1,5 +1,6 @@
 package no.nav.familie.integrasjoner.client.rest
 
+import no.nav.familie.integrasjoner.config.FssRestClientTimeout
 import no.nav.familie.integrasjoner.felles.OppslagException
 import no.nav.familie.kontrakter.felles.PersonIdent
 import org.springframework.beans.factory.annotation.Qualifier
@@ -16,8 +17,11 @@ import java.net.URI
 @Component
 class ArbeidOgInntektClient(
     @Value("\${ARBEID_INNTEKT_URL}") private val uri: URI,
-    @Qualifier("utenAuthHttpClient") private val restClient: RestClient,
+    @Qualifier("utenAuthHttpClient") restClient: RestClient,
+    fssRestClientTimeout: FssRestClientTimeout,
 ) {
+    private val restClient = fssRestClientTimeout.medTimeout(restClient)
+
     private val redirectUri =
         UriComponentsBuilder
             .fromUri(uri)

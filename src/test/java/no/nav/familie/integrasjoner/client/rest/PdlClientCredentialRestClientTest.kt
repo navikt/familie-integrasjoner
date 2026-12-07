@@ -3,6 +3,7 @@ package no.nav.familie.integrasjoner.client.rest
 import io.mockk.every
 import io.mockk.mockk
 import no.nav.familie.felles.tokenklient.entraid.EntraIDRestClientFactory
+import no.nav.familie.integrasjoner.config.FssRestClientTimeout
 import no.nav.familie.integrasjoner.felles.OppslagException
 import no.nav.familie.kontrakter.felles.Tema
 import org.assertj.core.api.Assertions.assertThat
@@ -20,11 +21,16 @@ class PdlClientCredentialRestClientTest {
         mockk {
             every { lagMaskinTilMaskinRestKlient(any()) } returns restClient
         }
+    private val fssRestClientTimeout: FssRestClientTimeout =
+        mockk {
+            every { medTimeout(restClient) } returns restClient
+        }
     private val pdlClientCredentialRestClient: PdlClientCredentialRestClient =
         PdlClientCredentialRestClient(
             pdlBaseUrl = URI.create("http://pdl"),
             scope = "dummy-scope",
             entraIDRestClientFactory = factory,
+            fssRestClientTimeout = fssRestClientTimeout,
         )
 
     @Nested

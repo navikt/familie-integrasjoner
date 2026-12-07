@@ -1,5 +1,6 @@
 package no.nav.familie.integrasjoner.arbeidsfordeling
 
+import no.nav.familie.integrasjoner.config.FssRestClientTimeout
 import no.nav.familie.integrasjoner.felles.OppslagException
 import no.nav.familie.kontrakter.felles.arbeidsfordeling.Enhet
 import no.nav.familie.kontrakter.felles.navkontor.NavKontorEnhet
@@ -17,8 +18,11 @@ class ArbeidsfordelingRestClient(
     @Value("\${NORG2_URL}")
     private val norg2Uri: URI,
     @Qualifier("utenAuthHttpClient")
-    private val restClient: RestClient,
+    restClient: RestClient,
+    fssRestClientTimeout: FssRestClientTimeout,
 ) {
+    private val restClient = fssRestClientTimeout.medTimeout(restClient)
+
     fun hentEnhet(geografiskOmråde: String): NavKontorEnhet =
         try {
             restClient

@@ -1,6 +1,7 @@
 package no.nav.familie.integrasjoner.client.rest
 
 import no.nav.familie.felles.tokenklient.entraid.EntraIDRestClientFactory
+import no.nav.familie.integrasjoner.config.FssRestClientTimeout
 import no.nav.familie.integrasjoner.config.incrementLoggFeil
 import no.nav.familie.integrasjoner.felles.UriUtil
 import no.nav.familie.integrasjoner.personopplysning.internal.PostadresseRequest
@@ -12,7 +13,6 @@ import org.slf4j.MDC
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Component
-import org.springframework.web.client.RestClient
 import org.springframework.web.client.RestClientResponseException
 import org.springframework.web.client.body
 import java.net.URI
@@ -22,8 +22,12 @@ class RegoppslagRestClient(
     @Value("\${REGOPPSLAG_URL}") private val regoppslagUri: URI,
     @Value("\${REGOPPSLAG_SCOPE}") scope: String,
     entraIDRestClientFactory: EntraIDRestClientFactory,
+    fssRestClientTimeout: FssRestClientTimeout,
 ) {
-    private val restClient = entraIDRestClientFactory.lagHybridRestKlient(scope) { SikkerhetsContext.hentJwt().tokenValue }
+    private val restClient =
+        fssRestClientTimeout.medTimeout(
+            entraIDRestClientFactory.lagHybridRestKlient(scope) { SikkerhetsContext.hentJwt().tokenValue },
+        )
     val uri = UriUtil.uri(regoppslagUri, PATH_POSTADRESSE)
 
     fun hentPostadresse(

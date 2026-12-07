@@ -1,6 +1,7 @@
 package no.nav.familie.integrasjoner.client.rest
 
 import no.nav.familie.felles.tokenklient.entraid.EntraIDRestClientFactory
+import no.nav.familie.integrasjoner.config.FssRestClientTimeout
 import no.nav.familie.integrasjoner.felles.OppslagException
 import no.nav.familie.integrasjoner.felles.UriUtil
 import no.nav.familie.integrasjoner.felles.graphqlQuery
@@ -16,7 +17,6 @@ import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.stereotype.Service
-import org.springframework.web.client.RestClient
 import org.springframework.web.client.body
 import java.net.URI
 
@@ -29,8 +29,12 @@ class PdlClientCredentialRestClient(
     @Value("\${PDL_URL}") pdlBaseUrl: URI,
     @Value("\${PDL_SCOPE}") scope: String,
     entraIDRestClientFactory: EntraIDRestClientFactory,
+    fssRestClientTimeout: FssRestClientTimeout,
 ) {
-    private val restClient = entraIDRestClientFactory.lagMaskinTilMaskinRestKlient(scope)
+    private val restClient =
+        fssRestClientTimeout.medTimeout(
+            entraIDRestClientFactory.lagMaskinTilMaskinRestKlient(scope),
+        )
     private val pdlUri = UriUtil.uri(pdlBaseUrl, PATH_GRAPHQL)
     private val logger = LoggerFactory.getLogger(PdlClientCredentialRestClient::class.java)
     private val secureLogger = LoggerFactory.getLogger("secureLogger")

@@ -3,6 +3,7 @@ package no.nav.familie.integrasjoner.client.rest
 import io.mockk.every
 import io.mockk.mockk
 import no.nav.familie.felles.tokenklient.entraid.EntraIDRestClientFactory
+import no.nav.familie.integrasjoner.config.FssRestClientTimeout
 import no.nav.familie.integrasjoner.dokdistkanal.domene.BestemDistribusjonskanalRequest
 import no.nav.familie.integrasjoner.felles.OppslagException
 import no.nav.familie.kontrakter.felles.Tema
@@ -21,11 +22,16 @@ class DokdistkanalRestClientTest {
         mockk {
             every { lagHybridRestKlient(any(), any()) } returns restClient
         }
+    private val fssRestClientTimeout: FssRestClientTimeout =
+        mockk {
+            every { medTimeout(any()) } returns restClient
+        }
     private val dokdistkanalRestClient: DokdistkanalRestClient =
         DokdistkanalRestClient(
             dokdistkanalUri = URI.create("http://dokdistkanal"),
             scope = "dummy-scope",
             entraIDRestClientFactory = factory,
+            fssRestClientTimeout = fssRestClientTimeout,
         )
 
     @Nested
