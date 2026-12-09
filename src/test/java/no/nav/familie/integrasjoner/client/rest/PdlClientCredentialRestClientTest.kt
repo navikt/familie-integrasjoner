@@ -15,11 +15,19 @@ import java.net.URI
 
 class PdlClientCredentialRestClientTest {
     private val restClient: RestClient = mockk(relaxed = true)
+    private val restClientBuilder: RestClient.Builder = mockk()
     private val responseSpec: RestClient.ResponseSpec = mockk()
     private val factory: EntraIDRestClientFactory =
         mockk {
             every { lagMaskinTilMaskinRestKlient(any()) } returns restClient
         }
+
+    init {
+        every { restClient.mutate() } returns restClientBuilder
+        every { restClientBuilder.requestFactory(any()) } returns restClientBuilder
+        every { restClientBuilder.build() } returns restClient
+    }
+
     private val pdlClientCredentialRestClient: PdlClientCredentialRestClient =
         PdlClientCredentialRestClient(
             pdlBaseUrl = URI.create("http://pdl"),

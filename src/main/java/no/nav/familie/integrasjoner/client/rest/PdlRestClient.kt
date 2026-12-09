@@ -2,6 +2,8 @@ package no.nav.familie.integrasjoner.client.rest
 
 import io.micrometer.core.instrument.Metrics
 import no.nav.familie.felles.tokenklient.entraid.EntraIDRestClientFactory
+import no.nav.familie.integrasjoner.config.lagJettyHttpClient
+import no.nav.familie.integrasjoner.config.medTimeout
 import no.nav.familie.integrasjoner.felles.OppslagException
 import no.nav.familie.integrasjoner.felles.UriUtil
 import no.nav.familie.integrasjoner.felles.graphqlQuery
@@ -31,9 +33,9 @@ import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.stereotype.Service
-import org.springframework.web.client.RestClient
 import org.springframework.web.client.body
 import java.net.URI
+import java.time.Duration
 
 @Service
 class PdlRestClient(
@@ -41,7 +43,11 @@ class PdlRestClient(
     @Value("\${PDL_SCOPE}") scope: String,
     entraIDRestClientFactory: EntraIDRestClientFactory,
 ) {
-    private val restClient = entraIDRestClientFactory.lagHybridRestKlient(scope) { SikkerhetsContext.hentJwt().tokenValue }
+    private val httpClient = lagJettyHttpClient(REQUEST_TIMEOUT)
+    private val restClient =
+        entraIDRestClientFactory
+            .lagHybridRestKlient(scope) { SikkerhetsContext.hentJwt().tokenValue }
+            .medTimeout(httpClient, REQUEST_TIMEOUT)
     private val pdlUri = UriUtil.uri(pdlBaseUrl, PATH_GRAPHQL)
     private val logger = LoggerFactory.getLogger(PdlRestClient::class.java)
     private val secureLogger = LoggerFactory.getLogger("secureLogger")
@@ -266,6 +272,7 @@ class PdlRestClient(
     }
 
     companion object {
+        val REQUEST_TIMEOUT = Duration.ofSeconds(30)
         private const val PATH_GRAPHQL = "graphql"
         private val HENT_PERSON = graphqlQuery("/pdl/hentperson-enkel.graphql")
         private val HENT_IDENTER_QUERY = graphqlQuery("/pdl/hentIdenter.graphql")
