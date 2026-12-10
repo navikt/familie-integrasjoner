@@ -73,6 +73,8 @@ spec:
           cluster: prod-gcp
         - application: familie-ef-personhendelse
           cluster: prod-gcp
+        - application: familie-ef-soknad-api
+          cluster: prod-gcp
         - application: familie-ef-proxy
           cluster: prod-fss
     outbound:
