@@ -76,6 +76,8 @@ spec:
           cluster: dev-gcp
         - application: familie-ef-personhendelse
           cluster: dev-gcp
+        - application: familie-ef-soknad-api
+          cluster: dev-gcp
         - application: azure-token-generator
           namespace: nais
           cluster: dev-gcp
