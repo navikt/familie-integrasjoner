@@ -42,44 +42,6 @@ class SaksbehandlerControllerTest : OppslagSpringRunnerTest() {
 
     @ParameterizedTest
     @ValueSource(booleans = [false, true])
-    fun `skal kalle korrekt tjeneste for oppslag på id`(brukBody: Boolean) {
-        val id = UUID.randomUUID()
-        stubFor(
-            get(urlEqualTo("/users/$id?\$select=givenName,surname,onPremisesSamAccountName,id,userPrincipalName,streetAddress,city"))
-                .willReturn(
-                    aResponse()
-                        .withHeader("Content-Type", "application/json")
-                        .withBody(
-                            """{
-                               "givenName": "Bob",
-                               "surname": "Burger",
-                               "id": "$id",
-                               "userPrincipalName": "Bob.Burger@nav.no",
-                               "onPremisesSamAccountName": "B857496",
-                               "streetAddress": "4415",
-                               "city": "Skien"
-                            }""",
-                        ),
-                ),
-        )
-        val uri = oppslagsUri(id.toString(), brukBody)
-
-        val response: ResponseEntity<Ressurs<Saksbehandler>> =
-            restTemplate.exchange(
-                uri,
-                if (brukBody) HttpMethod.POST else HttpMethod.GET,
-                oppslagsEntity(id.toString(), brukBody),
-            )
-        assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
-        val saksbehandler = response.body!!.data!!
-        assertThat(saksbehandler.fornavn).isEqualTo("Bob")
-        assertThat(saksbehandler.etternavn).isEqualTo("Burger")
-        assertThat(saksbehandler.navIdent).isEqualTo("B857496")
-        assertThat(saksbehandler.enhet).isEqualTo("4415")
-    }
-
-    @ParameterizedTest
-    @ValueSource(booleans = [false, true])
     fun `skal kalle korrekt tjeneste for oppslag på navIdent`(brukBody: Boolean) {
         val navIdent = "B857496"
         val id = UUID.randomUUID()
@@ -194,35 +156,8 @@ class SaksbehandlerControllerTest : OppslagSpringRunnerTest() {
     }
 
     @ParameterizedTest
-    @ValueSource(booleans = [false, true])
-    fun `skal støtte oppslag med e-post`(brukBody: Boolean) {
-        val epost = "syntetisk@example.invalid"
-        val azureId = UUID.randomUUID()
-        stubFor(
-            get(urlPathEqualTo("/users/$epost")).willReturn(
-                aResponse()
-                    .withHeader("Content-Type", "application/json")
-                    .withBody(
-                        """{"id":"$azureId","givenName":"Test","surname":"Test","onPremisesSamAccountName":"Z999999","userPrincipalName":"$epost","streetAddress":"4415","city":"Skien"}""",
-                    ),
-            ),
-        )
-
-        val response: ResponseEntity<Ressurs<Saksbehandler>> =
-            restTemplate.exchange(
-                oppslagsUri(epost, brukBody),
-                if (brukBody) HttpMethod.POST else HttpMethod.GET,
-                oppslagsEntity(epost, brukBody),
-            )
-
-        assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
-        assertThat(response.body?.data?.navIdent).isEqualTo("Z999999")
-        assertThat(response.body?.data?.enhet).isEqualTo("4415")
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = ["", "{}", "{\"id\":null}", "{\"id\":{}}"])
-    fun `nye oppslag krever body med id`(body: String) {
+    @ValueSource(strings = ["", "{}", "{\"navIdent\":null}", "{\"navIdent\":{}}"])
+    fun `nye oppslag krever body med navIdent`(body: String) {
         headers.contentType = MediaType.APPLICATION_JSON
         listOf("", "/grupper").forEach { path ->
             val response: ResponseEntity<Ressurs<Any>> =
