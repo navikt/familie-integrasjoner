@@ -18,7 +18,6 @@ class SaksbehandlerService(
         // TODO: Midlertidig for å få ut funksjonalitet. Fjern når ba-sak-e2e fases ut.
         if (environment.activeProfiles.any { it == "e2e" }) {
             return Saksbehandler(
-                azureId = UUID.randomUUID(),
                 navIdent = id,
                 fornavn = "Mocka",
                 etternavn = "Saksbehandler",
@@ -29,7 +28,6 @@ class SaksbehandlerService(
 
         if (id == ID_VEDTAKSLØSNINGEN) {
             return Saksbehandler(
-                azureId = UUID.randomUUID(),
                 navIdent = ID_VEDTAKSLØSNINGEN,
                 fornavn = "Vedtaksløsning",
                 etternavn = "Nav",
@@ -50,7 +48,6 @@ class SaksbehandlerService(
             }
 
         return Saksbehandler(
-            azureId = azureAdBruker.id,
             navIdent = azureAdBruker.onPremisesSamAccountName,
             fornavn = azureAdBruker.givenName,
             etternavn = azureAdBruker.surname,

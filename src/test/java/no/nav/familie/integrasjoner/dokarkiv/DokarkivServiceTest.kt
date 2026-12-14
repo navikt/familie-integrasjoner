@@ -403,9 +403,9 @@ class DokarkivServiceTest {
         sak: Sak? = null,
     ) {
         assertThat(request.avsenderMottaker!!.id).isEqualTo(FNR)
-        assertThat(request.avsenderMottaker!!.idType).isEqualTo(AvsenderMottakerIdType.FNR)
+        assertThat(request.avsenderMottaker.idType).isEqualTo(AvsenderMottakerIdType.FNR)
         assertThat(request.bruker!!.id).isEqualTo(FNR)
-        assertThat(request.bruker!!.idType).isEqualTo(BrukerIdType.FNR)
+        assertThat(request.bruker.idType).isEqualTo(BrukerIdType.FNR)
         assertThat(request.behandlingstema).isEqualTo(KontanstøtteSøknadMetadata.behandlingstema.value)
         assertThat(request.journalpostType).isEqualTo(JournalpostType.INNGAAENDE)
         assertThat(request.kanal).isEqualTo(KontanstøtteSøknadMetadata.kanal)
@@ -420,8 +420,8 @@ class DokarkivServiceTest {
         assertThat(request.dokumenter[0].dokumentvarianter[0].filnavn).isEqualTo(FILNAVN)
         if (sak != null) {
             assertThat(request.sak!!.fagsakId).isEqualTo(sak.fagsakId)
-            assertThat(request.sak!!.fagsaksystem).isEqualTo(sak.fagsaksystem)
-            assertThat(request.sak!!.fagsaksystem).isEqualTo(sak.sakstype)
+            assertThat(request.sak.fagsaksystem).isEqualTo(sak.fagsaksystem)
+            assertThat(request.sak.fagsaksystem).isEqualTo(sak.sakstype)
         }
     }
 
@@ -431,9 +431,9 @@ class DokarkivServiceTest {
         sak: Sak,
     ) {
         assertThat(request.avsenderMottaker!!.id).isEqualTo(FNR)
-        assertThat(request.avsenderMottaker!!.idType).isEqualTo(AvsenderMottakerIdType.FNR)
+        assertThat(request.avsenderMottaker.idType).isEqualTo(AvsenderMottakerIdType.FNR)
         assertThat(request.bruker!!.id).isEqualTo(FNR)
-        assertThat(request.bruker!!.idType).isEqualTo(BrukerIdType.FNR)
+        assertThat(request.bruker.idType).isEqualTo(BrukerIdType.FNR)
         assertThat(request.behandlingstema).isEqualTo(BarnetrygdVedtakMetadata.behandlingstema.value)
         assertThat(request.journalpostType).isEqualTo(BarnetrygdVedtakMetadata.journalpostType)
         assertThat(request.kanal).isEqualTo(BarnetrygdVedtakMetadata.kanal)
@@ -453,8 +453,8 @@ class DokarkivServiceTest {
         assertThat(request.dokumenter[1].dokumentvarianter[0].variantformat).isEqualTo("ARKIV")
         assertThat(request.dokumenter[1].dokumentvarianter[0].filnavn).isEqualTo(null)
         assertThat(request.sak!!.fagsakId).isEqualTo(sak.fagsakId)
-        assertThat(request.sak!!.fagsaksystem).isEqualTo(sak.fagsaksystem)
-        assertThat(request.sak!!.sakstype).isEqualTo(sak.sakstype)
+        assertThat(request.sak.fagsaksystem).isEqualTo(sak.fagsaksystem)
+        assertThat(request.sak.sakstype).isEqualTo(sak.sakstype)
     }
 
     companion object {
