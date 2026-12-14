@@ -101,6 +101,7 @@ spec:
         - application: logging
           namespace: nais-system
       external:
+        - host: entraproxy.intern.dev.nav.no
         - host: teamfamilie-unleash-api.nav.cloud.nais.io
   prometheus:
     enabled: true

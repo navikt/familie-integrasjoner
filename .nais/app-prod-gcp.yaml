@@ -86,6 +86,7 @@ spec:
         - application: skjermede-personer-pip
           namespace: nom
       external:
+        - host: entraproxy.intern.nav.no
         - host: aareg-services.prod-fss-pub.nais.io
         - host: arbeid-og-inntekt.prod-fss-pub.nais.io
         - host: dokarkiv.prod-fss-pub.nais.io

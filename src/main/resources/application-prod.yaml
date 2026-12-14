@@ -15,6 +15,8 @@ SKYGGE_SAK_SCOPE: api://prod-fss.teamdokumenthandtering.sak/.default
 SAF_TOKENX_SCOPE: prod-fss:teamdokumenthandtering:safselvbetjening
 
 AAD_GRAPH_API_URI: https://graph.microsoft.com/v1.0/
+ENTRA_PROXY_URL: https://entraproxy.intern.nav.no
+ENTRA_PROXY_SCOPE: api://prod-gcp.sikkerhetstjenesten.entra-proxy/.default
 ORGANISASJON_URL: https://ereg-services.intern.nav.no
 DOKARKIV_V1_URL: https://dokarkiv.intern.nav.no
 SAF_URL: https://saf.intern.nav.no
