@@ -72,7 +72,6 @@ class SaksbehandlerControllerTest : OppslagSpringRunnerTest() {
         val saksbehandler = response.body!!.data!!
         assertThat(saksbehandler.fornavn).isEqualTo("Bob")
         assertThat(saksbehandler.etternavn).isEqualTo("Burger")
-        assertThat(saksbehandler.azureId).isEqualTo(id)
         assertThat(saksbehandler.navIdent).isEqualTo("B857496")
         assertThat(saksbehandler.enhet).isEqualTo("4415")
     }
@@ -124,7 +123,6 @@ class SaksbehandlerControllerTest : OppslagSpringRunnerTest() {
         val saksbehandler = response.body!!.data!!
         assertThat(saksbehandler.fornavn).isEqualTo("Bob")
         assertThat(saksbehandler.etternavn).isEqualTo("Burger")
-        assertThat(saksbehandler.azureId).isEqualTo(id)
         assertThat(saksbehandler.navIdent).isEqualTo(navIdent)
         assertThat(saksbehandler.enhet).isEqualTo("4415")
     }

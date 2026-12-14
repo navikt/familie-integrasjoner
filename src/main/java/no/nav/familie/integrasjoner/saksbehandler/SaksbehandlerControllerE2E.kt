@@ -19,7 +19,6 @@ class SaksbehandlerControllerE2E {
     ): Ressurs<Saksbehandler> =
         Ressurs.success(
             Saksbehandler(
-                azureId = UUID.randomUUID(),
                 navIdent = id,
                 fornavn = "Mocka",
                 etternavn = "Saksbehandler",
