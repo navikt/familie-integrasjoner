@@ -1,6 +1,5 @@
 package no.nav.familie.integrasjoner.client.rest
 
-import io.micrometer.core.instrument.Metrics
 import no.nav.familie.felles.tokenklient.entraid.EntraIDRestClientFactory
 import no.nav.familie.integrasjoner.client.QueryParamUtil.toQueryParams
 import no.nav.familie.integrasjoner.felles.OppslagException
@@ -9,7 +8,6 @@ import no.nav.familie.integrasjoner.oppgave.domene.LIMIT_MOT_OPPGAVE
 import no.nav.familie.integrasjoner.oppgave.domene.OppgaveRequest
 import no.nav.familie.integrasjoner.oppgave.domene.toDto
 import no.nav.familie.integrasjoner.sikkerhet.SikkerhetsContext
-import no.nav.familie.kontrakter.felles.Tema
 import no.nav.familie.kontrakter.felles.oppgave.FinnMappeRequest
 import no.nav.familie.kontrakter.felles.oppgave.FinnMappeResponseDto
 import no.nav.familie.kontrakter.felles.oppgave.FinnOppgaveRequest
@@ -17,7 +15,6 @@ import no.nav.familie.kontrakter.felles.oppgave.FinnOppgaveResponseDto
 import no.nav.familie.kontrakter.felles.oppgave.OppdaterOppgaveNokkelordRequest
 import no.nav.familie.kontrakter.felles.oppgave.Oppgave
 import no.nav.familie.log.mdc.MDCConstants
-import org.slf4j.LoggerFactory
 import org.slf4j.MDC
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.HttpStatus
@@ -38,25 +35,6 @@ class OppgaveRestClient(
     entraIDRestClientFactory: EntraIDRestClientFactory,
 ) {
     private val restClient = entraIDRestClientFactory.lagHybridRestKlient(scope) { SikkerhetsContext.hentJwt().tokenValue }
-    private val returnerteIngenOppgaver = Metrics.counter("oppslag.oppgave.response", "antall.oppgaver", "ingen")
-    private val returnerteMerEnnEnOppgave = Metrics.counter("oppslag.oppgave.response", "antall.oppgaver", "flerEnnEn")
-
-    private val logger = LoggerFactory.getLogger(OppgaveRestClient::class.java)
-
-    fun finnÅpenBehandleSakOppgave(request: Oppgave): Oppgave {
-        request.takeUnless { it.aktoerId == null } ?: error("Finner ikke aktør id på request")
-        request.takeUnless {
-            it.journalpostId == null
-        } ?: error("Finner ikke journalpost id på request")
-
-        val requestUrl =
-            lagRequestUrlMed(
-                request.aktoerId!!,
-                request.journalpostId!!,
-                request.tema?.name ?: KONTANTSTØTTE_TEMA.name,
-            )
-        return requestOppgaveJson(requestUrl)
-    }
 
     fun finnOppgaveMedId(oppgaveId: Long): Oppgave =
         try {
@@ -265,13 +243,8 @@ class OppgaveRestClient(
                     .body<Oppgave>()!!
             }.map { it.id ?: error("Kan ikke finne oppgaveId på oppgaven $it") }
             .onFailure {
-                var feilmelding = "Feil ved oppretting av oppgave for ${dto.aktoerId?.let { it } ?: dto.personident}."
-                if (it is HttpStatusCodeException) {
-                    feilmelding += " Response fra oppgave = ${it.responseBodyAsString}"
-                }
-
                 throw OppslagException(
-                    feilmelding,
+                    "Feil ved oppretting av oppgave.",
                     "oppgave.opprettOppgave",
                     OppslagException.Level.MEDIUM,
                     HttpStatus.INTERNAL_SERVER_ERROR,
@@ -279,22 +252,6 @@ class OppgaveRestClient(
                 )
             }.getOrThrow()
     }
-
-    private fun lagRequestUrlMed(
-        aktoerId: String,
-        journalpostId: String,
-        tema: String,
-    ): URI =
-        UriComponentsBuilder
-            .fromUri(oppgaveBaseUrl)
-            .path(PATH_OPPGAVE)
-            .queryParam("aktoerId", aktoerId)
-            .queryParam("tema", tema)
-            .queryParam("oppgavetype", OPPGAVE_TYPE)
-            .queryParam("journalpostId", journalpostId)
-            .queryParam("statuskategori", "AAPEN")
-            .build()
-            .toUri()
 
     private fun requestUrl(oppgaveId: Long): URI =
         UriComponentsBuilder
@@ -304,35 +261,9 @@ class OppgaveRestClient(
             .build()
             .toUri()
 
-    private fun requestOppgaveJson(requestUrl: URI): Oppgave {
-        val finnOppgaveResponseDto =
-            restClient
-                .get()
-                .uri(requestUrl)
-                .header(X_CORRELATION_ID, MDC.get(MDCConstants.MDC_CALL_ID))
-                .retrieve()
-                .body<FinnOppgaveResponseDto>()!!
-        if (finnOppgaveResponseDto.oppgaver.isEmpty()) {
-            returnerteIngenOppgaver.increment()
-            throw OppslagException(
-                "Ingen oppgaver funnet for $requestUrl",
-                "oppgave.finnAapenOppgave",
-                OppslagException.Level.MEDIUM,
-                HttpStatus.NOT_FOUND,
-            )
-        }
-        if (finnOppgaveResponseDto.oppgaver.size > 1) {
-            returnerteMerEnnEnOppgave.increment()
-            logger.warn("Returnerte mer enn 1 oppgave, antall: ${finnOppgaveResponseDto.oppgaver.size}, oppgave: $requestUrl")
-        }
-        return finnOppgaveResponseDto.oppgaver[0]
-    }
-
     companion object {
         private const val PATH_OPPGAVE = "/api/v1/oppgaver"
         private const val PATH_MAPPE = "/api/v1/mapper"
-        private val KONTANTSTØTTE_TEMA = Tema.KON
-        private const val OPPGAVE_TYPE = "BEH_SAK"
         private const val X_CORRELATION_ID = "X-Correlation-ID"
     }
 }

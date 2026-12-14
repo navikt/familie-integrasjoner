@@ -1,5 +1,6 @@
 package no.nav.familie.integrasjoner.oppgave
 
+import ch.qos.logback.classic.Level
 import ch.qos.logback.classic.Logger
 import ch.qos.logback.classic.spi.ILoggingEvent
 import com.github.tomakehurst.wiremock.client.WireMock
@@ -43,6 +44,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.EnumSource
 import org.junit.jupiter.params.provider.NullSource
 import org.junit.jupiter.params.provider.ValueSource
 import org.slf4j.LoggerFactory
@@ -240,20 +242,23 @@ class OppgaveControllerTest : OppslagSpringRunnerTest() {
         assertThat(response.statusCode).isEqualTo(HttpStatus.CREATED)
     }
 
-    @Test
-    fun `kall mot oppgave ved opprett feiler med bad request, tjenesten vår returernerer 500 og med info om feil i response `() {
+    @ParameterizedTest
+    @EnumSource(value = IdentGruppe::class, names = ["AKTOERID", "FOLKEREGISTERIDENT"])
+    fun `feil ved opprettelse gir trygg WARN-melding og beholder feilårsaken i svaret`(identGruppe: IdentGruppe) {
+        val ident = "syntetisk-ident"
+        val feilrespons = "syntetisk-feilrespons med $ident"
         stubFor(
             post("/api/v1/oppgaver")
                 .willReturn(
                     aResponse()
                         .withStatus(400)
                         .withHeader("Content-Type", "application/json")
-                        .withBody("body"),
+                        .withBody(feilrespons),
                 ),
         )
         val opprettOppgave =
             OpprettOppgaveRequest(
-                ident = OppgaveIdentV2(ident = "123456789012", gruppe = IdentGruppe.AKTOERID),
+                ident = OppgaveIdentV2(ident = ident, gruppe = identGruppe),
                 fristFerdigstillelse = LocalDate.now().plusDays(3),
                 behandlingstema = "behandlingstema",
                 enhetsnummer = "enhetsnummer",
@@ -269,8 +274,22 @@ class OppgaveControllerTest : OppslagSpringRunnerTest() {
                 HttpEntity(opprettOppgave, headers),
             )
         assertThat(response.body?.melding)
-            .contains("Feil ved oppretting av oppgave for 123456789012. Response fra oppgave = body")
+            .contains("Feil ved oppretting av oppgave.")
+            .doesNotContain(ident, feilrespons)
+        assertThat(response.body?.stacktrace).contains("Caused by:", feilrespons)
+        assertThat(response.body?.status).isEqualTo(Ressurs.Status.FEILET)
         assertThat(response.statusCode).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR)
+
+        val handlerLogger = loggingEvents.filter { it.loggerName == ApiExceptionHandler::class.java.name }
+        assertThat(handlerLogger)
+            .isNotEmpty
+            .anySatisfy {
+                assertThat(it.level).isEqualTo(Level.WARN)
+                assertThat(it.formattedMessage).contains("[oppgave.opprettOppgave][Feil ved oppretting av oppgave.]")
+            }.allSatisfy {
+                assertThat(it.formattedMessage).doesNotContain(ident, feilrespons)
+                assertThat(it.throwableProxy).isNull()
+            }
     }
 
     @Nested
