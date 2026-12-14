@@ -13,7 +13,7 @@ import com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching
 import com.github.tomakehurst.wiremock.client.WireMock.verify
 import no.nav.familie.integrasjoner.OppslagSpringRunnerTest
 import no.nav.familie.integrasjoner.config.ApiExceptionHandler
-import no.nav.familie.integrasjoner.config.featureToggle.FeatureToggle.SAKSBEHANDLER_UTELAT_AZUREID
+import no.nav.familie.integrasjoner.config.featureToggle.FeatureToggle.SAKSBEHANDLER_VIA_ENTRA_PROXY
 import no.nav.familie.integrasjoner.config.featureToggle.FeatureToggleService
 import no.nav.familie.kontrakter.felles.Ressurs
 import no.nav.familie.kontrakter.felles.saksbehandler.Saksbehandler
@@ -25,6 +25,7 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.ValueSource
 import org.mockito.Mockito.`when`
 import org.slf4j.LoggerFactory
@@ -279,16 +280,20 @@ class SaksbehandlerControllerTest : OppslagSpringRunnerTest() {
     }
 
     @ParameterizedTest
-    @ValueSource(ints = [404, 503])
-    fun `skal returnere kontrollert feil uten rått svarinnhold eller Graph-reserve`(status: Int) {
+    @CsvSource("404, 404", "503, 503", "401, 502", "403, 502")
+    fun `skal returnere kontrollert feil uten rått svarinnhold eller Graph-reserve`(
+        statusFraProxy: Int,
+        forventetStatus: Int,
+    ) {
         brukEntraProxy()
         val råttSvar = "Privat svarinnhold fra teststubben"
-        stubEntraProxy("/api/v1/ansatt/Z999999", """{"detail":"$råttSvar"}""", status)
+        stubEntraProxy("/api/v1/ansatt/Z999999", """{"detail":"$råttSvar"}""", statusFraProxy)
 
         val response = hentRåttSvar("Z999999")
 
-        assertThat(response.statusCode).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR)
-        assertThat(response.body).contains("HTTP $status").doesNotContain(råttSvar, "Z999999")
+        assertThat(response.statusCode.value()).isEqualTo(forventetStatus)
+        assertThat(response.headers.getFirst("WWW-Authenticate")).isNull()
+        assertThat(response.body).contains("HTTP $statusFraProxy").doesNotContain(råttSvar, "Z999999")
         assertThat(loggingEvents.map { it.formattedMessage })
             .anySatisfy { assertThat(it).contains("/api/saksbehandler/{id}") }
             .allSatisfy { assertThat(it).doesNotContain(råttSvar, "Z999999") }
@@ -356,7 +361,7 @@ class SaksbehandlerControllerTest : OppslagSpringRunnerTest() {
     ) = HttpEntity(if (brukBody) SaksbehandlerRequest(id) else null, headers)
 
     private fun brukEntraProxy() {
-        `when`(featureToggleService.isEnabled(SAKSBEHANDLER_UTELAT_AZUREID)).thenReturn(true)
+        `when`(featureToggleService.isEnabled(SAKSBEHANDLER_VIA_ENTRA_PROXY)).thenReturn(true)
     }
 
     private fun stubEntraProxy(

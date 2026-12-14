@@ -2,7 +2,7 @@ package no.nav.familie.integrasjoner.saksbehandler
 
 import no.nav.familie.integrasjoner.client.rest.AzureGraphRestClient
 import no.nav.familie.integrasjoner.client.rest.EntraProxyRestClient
-import no.nav.familie.integrasjoner.config.featureToggle.FeatureToggle.SAKSBEHANDLER_UTELAT_AZUREID
+import no.nav.familie.integrasjoner.config.featureToggle.FeatureToggle.SAKSBEHANDLER_VIA_ENTRA_PROXY
 import no.nav.familie.integrasjoner.config.featureToggle.FeatureToggleService
 import no.nav.familie.integrasjoner.felles.OppslagException
 import no.nav.familie.kontrakter.felles.saksbehandler.Saksbehandler
@@ -94,7 +94,7 @@ class SaksbehandlerService(
             hentSaksbehandler(saksbehandlerId).navIdent
         }
 
-    private fun brukerEntraProxy(): Boolean = featureToggleService.isEnabled(SAKSBEHANDLER_UTELAT_AZUREID)
+    private fun brukerEntraProxy(): Boolean = featureToggleService.isEnabled(SAKSBEHANDLER_VIA_ENTRA_PROXY)
 
     private fun erE2e(): Boolean = environment.activeProfiles.any { it == "e2e" }
 

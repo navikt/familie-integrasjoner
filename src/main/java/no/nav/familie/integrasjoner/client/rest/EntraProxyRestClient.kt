@@ -7,8 +7,9 @@ import no.nav.familie.kontrakter.felles.saksbehandler.Saksbehandler
 import no.nav.familie.kontrakter.felles.saksbehandler.SaksbehandlerGruppe
 import no.nav.familie.kontrakter.felles.saksbehandler.SaksbehandlerGrupper
 import org.springframework.beans.factory.annotation.Value
+import org.springframework.http.HttpStatus
+import org.springframework.http.HttpStatusCode
 import org.springframework.stereotype.Service
-import org.springframework.web.client.RestClientResponseException
 import org.springframework.web.client.body
 import org.springframework.web.util.UriComponentsBuilder
 import java.net.URI
@@ -59,6 +60,7 @@ class EntraProxyRestClient(
                 .get()
                 .uri(uriMal, navIdent)
                 .retrieve()
+                .onStatus(HttpStatusCode::isError) { _, response -> throw EntraProxyHttpException(response.statusCode) }
                 .body<T>(),
         )
     }
@@ -69,16 +71,31 @@ class EntraProxyRestClient(
     ): T =
         try {
             hentOgMap()
+        } catch (e: EntraProxyHttpException) {
+            // Entra-proxy validerer klientens token, ikke tokenet som kom inn til familie-integrasjoner.
+            val httpStatus =
+                when (e.status.value()) {
+                    401, 403 -> HttpStatus.BAD_GATEWAY
+                    else -> e.status
+                }
+            throw OppslagException(
+                message = "Oppslag mot Entra-proxy feilet (HTTP ${e.status.value()})",
+                kilde = kilde,
+                level = OppslagException.Level.MEDIUM,
+                httpStatus = httpStatus,
+            )
         } catch (e: Exception) {
             // Ressurs kan serialisere stacktracen. Ikke ta med originalfeilen eller svarinnholdet.
-            val status =
-                (e as? RestClientResponseException)
-                    ?.statusCode
-                    ?.value()
-                    ?.let { ", HTTP $it" }
-                    .orEmpty()
-            throw OppslagException("Oppslag mot Entra-proxy feilet (${e.javaClass.simpleName}$status)", kilde, OppslagException.Level.MEDIUM)
+            throw OppslagException(
+                message = "Oppslag mot Entra-proxy feilet (${e.javaClass.simpleName})",
+                kilde = kilde,
+                level = OppslagException.Level.MEDIUM,
+            )
         }
+
+    private class EntraProxyHttpException(
+        val status: HttpStatusCode,
+    ) : RuntimeException()
 
     private data class Ansatt(
         val navIdent: String,
