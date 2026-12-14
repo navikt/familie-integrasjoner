@@ -157,7 +157,6 @@ internal class OppgaveServiceTest {
             every { saksbehandlerService.hentSaksbehandler("Z444444") } returns
                 Saksbehandler(
                     enhet = "4321",
-                    azureId = UUID.randomUUID(),
                     navIdent = "testIdent",
                     fornavn = "testNavn",
                     etternavn = "testEtternavn",
@@ -200,7 +199,6 @@ internal class OppgaveServiceTest {
             every { saksbehandlerService.hentSaksbehandler("Z444444") } returns
                 Saksbehandler(
                     enhet = "4321",
-                    azureId = UUID.randomUUID(),
                     navIdent = "testIdent",
                     fornavn = "testNavn",
                     etternavn = "testEtternavn",
@@ -243,7 +241,6 @@ internal class OppgaveServiceTest {
             every { saksbehandlerService.hentSaksbehandler("Z444444") } returns
                 Saksbehandler(
                     enhet = "4321",
-                    azureId = UUID.randomUUID(),
                     navIdent = "testIdent",
                     fornavn = "testNavn",
                     etternavn = "testEtternavn",
@@ -284,7 +281,6 @@ internal class OppgaveServiceTest {
             every { saksbehandlerService.hentSaksbehandler("Z444444") } returns
                 Saksbehandler(
                     enhet = "4321",
-                    azureId = UUID.randomUUID(),
                     navIdent = "testIdent",
                     fornavn = "testNavn",
                     etternavn = "testEtternavn",
@@ -328,7 +324,6 @@ internal class OppgaveServiceTest {
             every { saksbehandlerService.hentSaksbehandler("Z444444") } returns
                 Saksbehandler(
                     enhet = "4321",
-                    azureId = UUID.randomUUID(),
                     navIdent = "testIdent",
                     fornavn = "testNavn",
                     etternavn = "testEtternavn",
@@ -381,7 +376,6 @@ internal class OppgaveServiceTest {
             every { saksbehandlerService.hentSaksbehandler("Z444444") } returns
                 Saksbehandler(
                     enhet = "4321",
-                    azureId = UUID.randomUUID(),
                     navIdent = "testIdent",
                     fornavn = "testNavn",
                     etternavn = "testEtternavn",
@@ -484,7 +478,6 @@ internal class OppgaveServiceTest {
             every { saksbehandlerService.hentSaksbehandler("Z555555") } returns
                 Saksbehandler(
                     enhet = "4321",
-                    azureId = UUID.randomUUID(),
                     navIdent = "testIdent",
                     fornavn = "testNavn",
                     etternavn = "testEtternavn",
