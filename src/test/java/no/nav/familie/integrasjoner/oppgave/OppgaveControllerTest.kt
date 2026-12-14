@@ -29,6 +29,7 @@ import no.nav.familie.kontrakter.felles.Ressurs
 import no.nav.familie.kontrakter.felles.Tema
 import no.nav.familie.kontrakter.felles.jsonMapper
 import no.nav.familie.kontrakter.felles.oppgave.FinnMappeResponseDto
+import no.nav.familie.kontrakter.felles.oppgave.FordelOppgaveRequest
 import no.nav.familie.kontrakter.felles.oppgave.IdentGruppe
 import no.nav.familie.kontrakter.felles.oppgave.MappeDto
 import no.nav.familie.kontrakter.felles.oppgave.OppdaterOppgaveNokkelordRequest
@@ -496,8 +497,9 @@ class OppgaveControllerTest : OppslagSpringRunnerTest() {
         assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
     }
 
-    @Test
-    fun `fordelOppgave skal tilordne oppgave til saksbehandler når saksbehandler er satt på requesten`() {
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun `fordelOppgave skal tilordne oppgave til saksbehandler når saksbehandler er satt på requesten`(brukBody: Boolean) {
         val saksbehandlerId = "Z999999"
         stubFor(get(GET_OPPGAVE_URL).willReturn(okJson(jsonMapper.writeValueAsString(Oppgave(id = OPPGAVE_ID)))))
         stubFor(
@@ -532,9 +534,9 @@ class OppgaveControllerTest : OppslagSpringRunnerTest() {
 
         val response: ResponseEntity<Ressurs<OppgaveResponse>> =
             restTemplate.exchange(
-                localhost("/api/oppgave/$OPPGAVE_ID/fordel?saksbehandler=$saksbehandlerId"),
+                localhost(if (brukBody) "$OPPGAVE_URL/fordel" else "$OPPGAVE_URL/$OPPGAVE_ID/fordel?saksbehandler=$saksbehandlerId"),
                 HttpMethod.POST,
-                HttpEntity(null, headers),
+                HttpEntity(if (brukBody) FordelOppgaveRequest(OPPGAVE_ID, saksbehandlerId) else null, headers),
             )
 
         assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
@@ -542,8 +544,9 @@ class OppgaveControllerTest : OppslagSpringRunnerTest() {
         assertThat(response.body?.data).isEqualTo(OppgaveResponse(oppgaveId = OPPGAVE_ID))
     }
 
-    @Test
-    fun `fordelOppgave skal tilbakestille tilordning på oppgave når saksbehandler ikke er satt på requesten`() {
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun `fordelOppgave skal tilbakestille tilordning på oppgave når saksbehandler ikke er satt på requesten`(brukBody: Boolean) {
         stubFor(get(GET_OPPGAVE_URL).willReturn(okJson(jsonMapper.writeValueAsString(Oppgave(id = OPPGAVE_ID)))))
         stubFor(
             patch(urlEqualTo("/api/v1/oppgaver/$OPPGAVE_ID"))
@@ -577,9 +580,9 @@ class OppgaveControllerTest : OppslagSpringRunnerTest() {
 
         val response: ResponseEntity<Ressurs<OppgaveResponse>> =
             restTemplate.exchange(
-                localhost("/api/oppgave/$OPPGAVE_ID/fordel"),
+                localhost(if (brukBody) "$OPPGAVE_URL/fordel" else "$OPPGAVE_URL/$OPPGAVE_ID/fordel"),
                 HttpMethod.POST,
-                HttpEntity(null, headers),
+                HttpEntity(if (brukBody) FordelOppgaveRequest(OPPGAVE_ID) else null, headers),
             )
 
         assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
@@ -587,8 +590,9 @@ class OppgaveControllerTest : OppslagSpringRunnerTest() {
         assertThat(response.body?.data).isEqualTo(OppgaveResponse(oppgaveId = OPPGAVE_ID))
     }
 
-    @Test
-    fun `fordelOppgave skal returnere feil når oppgaven er ferdigstilt`() {
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun `fordelOppgave skal returnere feil når oppgaven er ferdigstilt`(brukBody: Boolean) {
         stubFor(
             get(GET_OPPGAVE_URL).willReturn(
                 okJson(
@@ -608,9 +612,9 @@ class OppgaveControllerTest : OppslagSpringRunnerTest() {
 
         val response: ResponseEntity<Ressurs<OppgaveResponse>> =
             restTemplate.exchange(
-                localhost("/api/oppgave/$OPPGAVE_ID/fordel?saksbehandler=Z999999"),
+                localhost(if (brukBody) "$OPPGAVE_URL/fordel" else "$OPPGAVE_URL/$OPPGAVE_ID/fordel?saksbehandler=Z999999"),
                 HttpMethod.POST,
-                HttpEntity(null, headers),
+                HttpEntity(if (brukBody) FordelOppgaveRequest(OPPGAVE_ID, "Z999999") else null, headers),
             )
 
         assertThat(response.statusCode).isEqualTo(HttpStatus.BAD_REQUEST)
@@ -851,8 +855,9 @@ class OppgaveControllerTest : OppslagSpringRunnerTest() {
         assertThat(response.body?.status).isEqualTo(Ressurs.Status.FEILET)
     }
 
-    @Test
-    fun `Skal returnere 409 dersom man oppdaterer oppgave med feil versjon`() {
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun `Skal returnere 409 dersom man oppdaterer oppgave med feil versjon`(brukBody: Boolean) {
         stubFor(get("/api/v1/oppgaver/$OPPGAVE_ID").willReturn(okJson(gyldigOppgaveResponse("hentOppgave.json"))))
         stubFor(
             patch(urlEqualTo("/api/v1/oppgaver/$OPPGAVE_ID"))
@@ -874,12 +879,169 @@ class OppgaveControllerTest : OppslagSpringRunnerTest() {
 
         val response: ResponseEntity<Ressurs<OppgaveResponse>> =
             restTemplate.exchange(
-                localhost("$OPPGAVE_URL/$OPPGAVE_ID/fordel?saksbehandler=test123&versjon=1"),
+                localhost(if (brukBody) "$OPPGAVE_URL/fordel" else "$OPPGAVE_URL/$OPPGAVE_ID/fordel?saksbehandler=test123&versjon=1"),
                 HttpMethod.POST,
-                HttpEntity(oppgave, headers),
+                HttpEntity(if (brukBody) FordelOppgaveRequest(OPPGAVE_ID, "test123", versjon = 1) else oppgave, headers),
             )
         assertThat(response.statusCode).isEqualTo(HttpStatus.CONFLICT)
         assertThat(response.body?.status).isEqualTo(Ressurs.Status.FEILET)
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun `fordeling bruker versjon og enhet fra endretAvSaksbehandler`(brukBody: Boolean) {
+        val saksbehandler = "Z999999"
+        val endretAv = "syntetisk@example.invalid"
+        stubFor(get(GET_OPPGAVE_URL).willReturn(okJson(jsonMapper.writeValueAsString(Oppgave(id = OPPGAVE_ID, versjon = 3)))))
+        stubFor(patch(urlEqualTo(GET_OPPGAVE_URL)).willReturn(okJson(jsonMapper.writeValueAsString(Oppgave(id = OPPGAVE_ID)))))
+        stubSaksbehandler(endretAv, "4415")
+
+        val response: ResponseEntity<Ressurs<OppgaveResponse>> =
+            restTemplate.exchange(
+                localhost(
+                    if (brukBody) {
+                        "$OPPGAVE_URL/fordel"
+                    } else {
+                        "$OPPGAVE_URL/$OPPGAVE_ID/fordel?saksbehandler=$saksbehandler&versjon=3&endretAvSaksbehandler=$endretAv"
+                    },
+                ),
+                HttpMethod.POST,
+                HttpEntity(if (brukBody) FordelOppgaveRequest(OPPGAVE_ID, saksbehandler, 3, endretAv) else null, headers),
+            )
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+        assertThat(response.body?.data).isEqualTo(OppgaveResponse(OPPGAVE_ID))
+        verify(
+            exactly(1),
+            patchRequestedFor(urlEqualTo(GET_OPPGAVE_URL))
+                .withRequestBody(matchingJsonPath("$.tilordnetRessurs", equalTo(saksbehandler)))
+                .withRequestBody(matchingJsonPath("$.versjon", equalTo("3")))
+                .withRequestBody(matchingJsonPath("$.endretAvEnhetsnr", equalTo("4415"))),
+        )
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun `body uten saksbehandler tilbakestiller fordeling med manglende eller null felt`(eksplisittNull: Boolean) {
+        stubFor(get(GET_OPPGAVE_URL).willReturn(okJson(jsonMapper.writeValueAsString(Oppgave(id = OPPGAVE_ID, versjon = 3)))))
+        stubFor(patch(urlEqualTo(GET_OPPGAVE_URL)).willReturn(okJson(jsonMapper.writeValueAsString(Oppgave(id = OPPGAVE_ID)))))
+        stubSaksbehandler("testbruker", "4415")
+        headers.contentType = MediaType.APPLICATION_JSON
+        val body =
+            if (eksplisittNull) {
+                """{"oppgaveId":$OPPGAVE_ID,"saksbehandler":null,"versjon":null,"endretAvSaksbehandler":null}"""
+            } else {
+                """{"oppgaveId":$OPPGAVE_ID}"""
+            }
+
+        val response: ResponseEntity<Ressurs<OppgaveResponse>> =
+            restTemplate.exchange(localhost("$OPPGAVE_URL/fordel"), HttpMethod.POST, HttpEntity(body, headers))
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+        assertThat(response.body?.melding).isEqualTo("Fordeling på oppgaven ble tilbakestilt")
+        verify(
+            exactly(1),
+            patchRequestedFor(urlEqualTo(GET_OPPGAVE_URL))
+                .withRequestBody(matchingJsonPath("$.tilordnetRessurs", equalTo("")))
+                .withRequestBody(matchingJsonPath("$.versjon", equalTo("3"))),
+        )
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun `tilbakestilling ignorerer endretAvSaksbehandler også med body`(brukBody: Boolean) {
+        stubFor(get(GET_OPPGAVE_URL).willReturn(okJson(jsonMapper.writeValueAsString(Oppgave(id = OPPGAVE_ID, versjon = 3)))))
+        stubFor(patch(urlEqualTo(GET_OPPGAVE_URL)).willReturn(okJson(jsonMapper.writeValueAsString(Oppgave(id = OPPGAVE_ID)))))
+        stubSaksbehandler("testbruker", "4415")
+        val endretAv = "skal-ikke-slaas-opp@example.invalid"
+
+        val response: ResponseEntity<Ressurs<OppgaveResponse>> =
+            restTemplate.exchange(
+                localhost(if (brukBody) "$OPPGAVE_URL/fordel" else "$OPPGAVE_URL/$OPPGAVE_ID/fordel?versjon=3&endretAvSaksbehandler=$endretAv"),
+                HttpMethod.POST,
+                HttpEntity(if (brukBody) FordelOppgaveRequest(OPPGAVE_ID, versjon = 3, endretAvSaksbehandler = endretAv) else null, headers),
+            )
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+        assertThat(response.body?.melding).isEqualTo("Fordeling på oppgaven ble tilbakestilt")
+        verify(exactly(0), WireMock.getRequestedFor(urlPathEqualTo("/users/$endretAv")))
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun `tilbakestilling gir samme feil med body som med gamle parametre`(ferdigstilt: Boolean) {
+        val oppgave =
+            Oppgave(
+                id = OPPGAVE_ID,
+                versjon = 3,
+                status = if (ferdigstilt) StatusEnum.FERDIGSTILT else StatusEnum.OPPRETTET,
+            )
+        stubFor(get(GET_OPPGAVE_URL).willReturn(okJson(jsonMapper.writeValueAsString(oppgave))))
+
+        val gammelResponse: ResponseEntity<Ressurs<OppgaveResponse>> =
+            restTemplate.exchange(
+                localhost("$OPPGAVE_URL/$OPPGAVE_ID/fordel?versjon=2"),
+                HttpMethod.POST,
+                HttpEntity(null, headers),
+            )
+        val nyResponse: ResponseEntity<Ressurs<OppgaveResponse>> =
+            restTemplate.exchange(
+                localhost("$OPPGAVE_URL/fordel"),
+                HttpMethod.POST,
+                HttpEntity(FordelOppgaveRequest(OPPGAVE_ID, versjon = 2), headers),
+            )
+
+        assertThat(nyResponse.statusCode).isEqualTo(if (ferdigstilt) HttpStatus.BAD_REQUEST else HttpStatus.CONFLICT)
+        assertThat(nyResponse.statusCode).isEqualTo(gammelResponse.statusCode)
+        assertThat(nyResponse.body?.melding).isEqualTo(gammelResponse.body?.melding)
+        assertThat(nyResponse.body?.status).isEqualTo(Ressurs.Status.FEILET)
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = [
+            "",
+            "{}",
+            "{\"oppgaveId\":null}",
+            "{\"oppgaveId\":\"syntetisk-ident\"}",
+            "{\"oppgaveId\":315488374,\"versjon\":\"syntetisk-ident\"}",
+            "{\"oppgaveId\":315488374,\"saksbehandler\":{}}",
+        ],
+    )
+    fun `body-basert fordeling avviser manglende eller ugyldige felt`(body: String) {
+        headers.contentType = MediaType.APPLICATION_JSON
+        val response: ResponseEntity<Ressurs<Any>> =
+            restTemplate.exchange(localhost("$OPPGAVE_URL/fordel"), HttpMethod.POST, HttpEntity(body, headers))
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.BAD_REQUEST)
+        assertThat(response.body?.status).isEqualTo(Ressurs.Status.FEILET)
+    }
+
+    @Test
+    fun `body-basert fordeling krever token`() {
+        headers.clear()
+        headers.contentType = MediaType.APPLICATION_JSON
+        val response: ResponseEntity<String> =
+            restTemplate.exchange(
+                localhost("$OPPGAVE_URL/fordel"),
+                HttpMethod.POST,
+                HttpEntity<String>(headers),
+            )
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.UNAUTHORIZED)
+    }
+
+    private fun stubSaksbehandler(
+        id: String,
+        enhet: String,
+    ) {
+        stubFor(
+            get(urlPathEqualTo("/users/$id")).willReturn(
+                okJson(
+                    """{"id":"${UUID.randomUUID()}","givenName":"Test","surname":"Test","onPremisesSamAccountName":"Z999999","userPrincipalName":"syntetisk@example.invalid","streetAddress":"$enhet","city":"Skien"}""",
+                ),
+            ),
+        )
     }
 
     private fun gyldigOppgaveResponse(filnavn: String): String =

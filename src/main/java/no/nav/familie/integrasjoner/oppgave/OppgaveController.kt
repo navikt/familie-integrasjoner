@@ -8,6 +8,7 @@ import no.nav.familie.kontrakter.felles.oppgave.FinnMappeRequest
 import no.nav.familie.kontrakter.felles.oppgave.FinnMappeResponseDto
 import no.nav.familie.kontrakter.felles.oppgave.FinnOppgaveRequest
 import no.nav.familie.kontrakter.felles.oppgave.FinnOppgaveResponseDto
+import no.nav.familie.kontrakter.felles.oppgave.FordelOppgaveRequest
 import no.nav.familie.kontrakter.felles.oppgave.MappeDto
 import no.nav.familie.kontrakter.felles.oppgave.OppdaterOppgaveNokkelordRequest
 import no.nav.familie.kontrakter.felles.oppgave.Oppgave
@@ -51,6 +52,17 @@ class OppgaveController(
         @PathVariable enhetNr: String,
     ): Ressurs<List<MappeDto>> = success(oppgaveService.finnMapper(enhetNr))
 
+    @Operation(
+        operationId = "fordelOppgave",
+        description =
+            "Fordeler oppgaven til saksbehandler eller tilbakestiller den dersom saksbehandler mangler eller er null.",
+    )
+    @PostMapping(path = ["/fordel"], consumes = [MediaType.APPLICATION_JSON_VALUE])
+    fun fordelOppgave(
+        @RequestBody request: FordelOppgaveRequest,
+    ): ResponseEntity<Ressurs<OppgaveResponse>> = fordelOppgave(request.oppgaveId, request.saksbehandler, request.versjon, request.endretAvSaksbehandler)
+
+    @Operation(operationId = "fordelOppgaveGammel", deprecated = true, description = "Bruk POST /api/oppgave/fordel")
     @PostMapping(path = ["/{oppgaveId}/fordel"])
     fun fordelOppgave(
         @PathVariable(name = "oppgaveId") oppgaveId: Long,
