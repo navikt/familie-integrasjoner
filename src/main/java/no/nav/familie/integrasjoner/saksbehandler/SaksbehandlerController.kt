@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController
 class SaksbehandlerController(
     private val saksbehandlerService: SaksbehandlerService,
 ) {
-    @Operation(operationId = "hentSaksbehandler", description = "Henter saksbehandler med Azure-ID, e-post eller NAV-ident.")
+    @Operation(operationId = "hentSaksbehandler", description = "Henter saksbehandler NAV-ident.")
     @PostMapping(consumes = [MediaType.APPLICATION_JSON_VALUE])
     fun hentSaksbehandler(
         @RequestBody request: SaksbehandlerRequest,
@@ -34,7 +34,7 @@ class SaksbehandlerController(
         return Ressurs.success(saksbehandlerService.hentSaksbehandler(id), "Hent saksbehandler OK")
     }
 
-    @Operation(operationId = "hentSaksbehandlerGrupper", description = "Henter saksbehandlerens grupper med Azure-ID, e-post eller NAV-ident.")
+    @Operation(operationId = "hentSaksbehandlerGrupper", description = "Henter saksbehandlerens grupper med NAV-ident.")
     @PostMapping(path = ["/grupper"], consumes = [MediaType.APPLICATION_JSON_VALUE])
     fun hentSaksbehandlerGrupper(
         @RequestBody request: SaksbehandlerRequest,
