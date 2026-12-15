@@ -23,67 +23,63 @@ class EntraProxyRestClient(
 ) {
     private val restClient = entraIDRestClientFactory.lagHybridRestKlient(scope) { SikkerhetsContext.hentJwt().tokenValue }
 
-    fun hentSaksbehandler(navIdent: String): Saksbehandler =
-        oppslag("entra-proxy.saksbehandler") {
-            val ansatt = hent<Ansatt>(navIdent)
-            Saksbehandler(
-                navIdent = ansatt.navIdent,
-                fornavn = requireNotNull(ansatt.fornavn),
-                etternavn = requireNotNull(ansatt.etternavn),
-                enhet = ansatt.enhet.enhetnummer,
-                enhetsnavn = ansatt.enhet.navn,
-            )
-        }
+    fun hentSaksbehandler(navIdent: String): Saksbehandler {
+        val kilde = "entra-proxy.saksbehandler"
+        val ansatt = hent<Ansatt>(kilde, navIdent)
+        return Saksbehandler(
+            navIdent = ansatt.navIdent,
+            fornavn = ansatt.fornavn ?: throw ugyldigSvar(kilde),
+            etternavn = ansatt.etternavn ?: throw ugyldigSvar(kilde),
+            enhet = ansatt.enhet.enhetnummer,
+            enhetsnavn = ansatt.enhet.navn,
+        )
+    }
 
-    fun hentGruppeneTilSaksbehandler(navIdent: String): SaksbehandlerGrupper =
-        oppslag("entra-proxy.grupper") {
-            SaksbehandlerGrupper(
-                value =
-                    hent<List<Gruppe>>(navIdent, "tilganger").map { gruppe ->
-                        SaksbehandlerGruppe(id = requireNotNull(gruppe.gruppeId).toString(), displayName = gruppe.rolle)
-                    },
-            )
-        }
+    fun hentGruppeneTilSaksbehandler(navIdent: String): SaksbehandlerGrupper {
+        val kilde = "entra-proxy.grupper"
+        val grupper = hent<List<Gruppe?>>(kilde, navIdent, "tilganger")
+        return SaksbehandlerGrupper(
+            value =
+                grupper.map { gruppe ->
+                    val gruppeId = gruppe?.gruppeId ?: throw ugyldigSvar(kilde)
+                    SaksbehandlerGruppe(id = gruppeId.toString(), displayName = gruppe.rolle)
+                },
+        )
+    }
 
     private inline fun <reified T : Any> hent(
+        kilde: String,
         navIdent: String,
         vararg segmenter: String,
-    ): T {
-        val uriMal =
-            UriComponentsBuilder
-                .fromUri(baseUri)
-                .pathSegment("api", "v1", "ansatt", *segmenter, "{navIdent}")
-                .build()
-                .toUriString()
-        return requireNotNull(
+    ): T =
+        try {
+            val uriMal =
+                UriComponentsBuilder
+                    .fromUri(baseUri)
+                    .pathSegment("api", "v1", "ansatt", *segmenter, "{navIdent}")
+                    .build()
+                    .toUriString()
             restClient
                 .get()
                 .uri(uriMal, navIdent)
                 .retrieve()
-                .onStatus(HttpStatusCode::isError) { _, response -> throw EntraProxyHttpException(response.statusCode) }
-                .body<T>(),
-        )
-    }
-
-    private inline fun <T> oppslag(
-        kilde: String,
-        hentOgMap: () -> T,
-    ): T =
-        try {
-            hentOgMap()
-        } catch (e: EntraProxyHttpException) {
-            // Entra-proxy validerer klientens token, ikke tokenet som kom inn til familie-integrasjoner.
-            val httpStatus =
-                when (e.status.value()) {
-                    401, 403 -> HttpStatus.BAD_GATEWAY
-                    else -> e.status
-                }
-            throw OppslagException(
-                message = "Oppslag mot Entra-proxy feilet (HTTP ${e.status.value()})",
-                kilde = kilde,
-                level = OppslagException.Level.MEDIUM,
-                httpStatus = httpStatus,
-            )
+                .onStatus(HttpStatusCode::isError) { _, response ->
+                    val status = response.statusCode
+                    // Avvisning av klientens token er ikke en avvisning av innringeren.
+                    val httpStatus =
+                        when (status.value()) {
+                            401, 403 -> HttpStatus.BAD_GATEWAY
+                            else -> status
+                        }
+                    throw OppslagException(
+                        message = "Oppslag mot Entra-proxy feilet (HTTP ${status.value()})",
+                        kilde = kilde,
+                        level = OppslagException.Level.MEDIUM,
+                        httpStatus = httpStatus,
+                    )
+                }.body<T>() ?: throw ugyldigSvar(kilde)
+        } catch (e: OppslagException) {
+            throw e
         } catch (e: Exception) {
             // Ressurs kan serialisere stacktracen. Ikke ta med originalfeilen eller svarinnholdet.
             throw OppslagException(
@@ -93,9 +89,12 @@ class EntraProxyRestClient(
             )
         }
 
-    private class EntraProxyHttpException(
-        val status: HttpStatusCode,
-    ) : RuntimeException()
+    private fun ugyldigSvar(kilde: String) =
+        OppslagException(
+            message = "Entra-proxy returnerte et ufullstendig svar",
+            kilde = kilde,
+            level = OppslagException.Level.MEDIUM,
+        )
 
     private data class Ansatt(
         val navIdent: String,
