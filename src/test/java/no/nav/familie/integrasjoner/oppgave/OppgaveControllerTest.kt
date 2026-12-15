@@ -275,7 +275,7 @@ class OppgaveControllerTest : OppslagSpringRunnerTest() {
                 HttpEntity(opprettOppgave, headers),
             )
         assertThat(response.body?.melding)
-            .contains("Feil ved oppretting av oppgave.")
+            .contains("Feil ved opprettelse av oppgave.")
             .doesNotContain(ident, feilrespons)
         assertThat(response.body?.stacktrace).contains("Caused by:", feilrespons)
         assertThat(response.body?.status).isEqualTo(Ressurs.Status.FEILET)
@@ -286,7 +286,7 @@ class OppgaveControllerTest : OppslagSpringRunnerTest() {
             .isNotEmpty
             .anySatisfy {
                 assertThat(it.level).isEqualTo(Level.WARN)
-                assertThat(it.formattedMessage).contains("[oppgave.opprettOppgave][Feil ved oppretting av oppgave.]")
+                assertThat(it.formattedMessage).contains("[oppgave.opprettOppgave][Feil ved opprettelse av oppgave.]")
             }.allSatisfy {
                 assertThat(it.formattedMessage).doesNotContain(ident, feilrespons)
                 assertThat(it.throwableProxy).isNull()
