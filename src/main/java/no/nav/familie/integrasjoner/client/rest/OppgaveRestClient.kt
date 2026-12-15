@@ -244,7 +244,7 @@ class OppgaveRestClient(
             }.map { it.id ?: error("Kan ikke finne oppgaveId på oppgaven $it") }
             .onFailure {
                 throw OppslagException(
-                    "Feil ved oppretting av oppgave.",
+                    "Feil ved opprettelse av oppgave.",
                     "oppgave.opprettOppgave",
                     OppslagException.Level.MEDIUM,
                     HttpStatus.INTERNAL_SERVER_ERROR,
