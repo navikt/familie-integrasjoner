@@ -59,10 +59,6 @@ class OppgaveRestClientTestConfig {
         } returns FinnOppgaveResponseDto(1, listOf(response))
 
         every {
-            klient.finnÅpenBehandleSakOppgave(any())
-        } returns response
-
-        every {
             klient.finnOppgaveMedId(any())
         } returns response
 

@@ -89,7 +89,7 @@ class ApiExceptionHandler {
 
     @ExceptionHandler(HttpMessageNotReadableException::class)
     fun handleHttpMessageNotReadableException(e: HttpMessageNotReadableException): ResponseEntity<Ressurs<Any>> {
-        logger.warn("Mangler påkrevd request parameter. {}", e.message)
+        logger.warn("Kunne ikke lese request body. Feiltype: {}", e.javaClass.name)
         return ResponseEntity
             .status(HttpStatus.BAD_REQUEST)
             .body(failure("Mangler påkrevd request parameter", error = e))

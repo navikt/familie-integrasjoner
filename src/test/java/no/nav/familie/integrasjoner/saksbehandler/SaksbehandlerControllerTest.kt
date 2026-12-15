@@ -11,12 +11,16 @@ import no.nav.familie.integrasjoner.OppslagSpringRunnerTest
 import no.nav.familie.kontrakter.felles.Ressurs
 import no.nav.familie.kontrakter.felles.saksbehandler.Saksbehandler
 import no.nav.familie.kontrakter.felles.saksbehandler.SaksbehandlerGrupper
+import no.nav.familie.kontrakter.felles.saksbehandler.SaksbehandlerRequest
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
-import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import org.springframework.boot.resttestclient.exchange
 import org.springframework.http.HttpEntity
 import org.springframework.http.HttpMethod
+import org.springframework.http.HttpStatus
+import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.TestPropertySource
@@ -36,48 +40,9 @@ class SaksbehandlerControllerTest : OppslagSpringRunnerTest() {
         headers.setBearerAuth(lokalTestToken)
     }
 
-    @Test
-    fun `skal kalle korrekt tjeneste for oppslag på id`() {
-        val id = UUID.randomUUID()
-        stubFor(
-            get(urlEqualTo("/users/$id?\$select=givenName,surname,onPremisesSamAccountName,id,userPrincipalName,streetAddress,city"))
-                .willReturn(
-                    aResponse()
-                        .withHeader("Content-Type", "application/json")
-                        .withBody(
-                            """{
-                               "givenName": "Bob",
-                               "surname": "Burger",
-                               "id": "$id",
-                               "userPrincipalName": "Bob.Burger@nav.no",
-                               "onPremisesSamAccountName": "B857496",
-                               "streetAddress": "4415",
-                               "city": "Skien"
-                            }""",
-                        ),
-                ),
-        )
-        val uri =
-            UriComponentsBuilder
-                .fromUriString(localhost(BASE_URL))
-                .pathSegment(id.toString())
-                .toUriString()
-
-        val response: ResponseEntity<Ressurs<Saksbehandler>> =
-            restTemplate.exchange(
-                uri,
-                HttpMethod.GET,
-                HttpEntity<String>(headers),
-            )
-        val saksbehandler = response.body!!.data!!
-        assertThat(saksbehandler.fornavn).isEqualTo("Bob")
-        assertThat(saksbehandler.etternavn).isEqualTo("Burger")
-        assertThat(saksbehandler.navIdent).isEqualTo("B857496")
-        assertThat(saksbehandler.enhet).isEqualTo("4415")
-    }
-
-    @Test
-    fun `skal kalle korrekt tjeneste for oppslag på navIdent`() {
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun `skal kalle korrekt tjeneste for oppslag på navIdent`(brukBody: Boolean) {
         val navIdent = "B857496"
         val id = UUID.randomUUID()
         stubFor(
@@ -108,18 +73,15 @@ class SaksbehandlerControllerTest : OppslagSpringRunnerTest() {
                         ),
                 ),
         )
-        val uri =
-            UriComponentsBuilder
-                .fromUriString(localhost(BASE_URL))
-                .pathSegment(navIdent)
-                .toUriString()
+        val uri = oppslagsUri(navIdent, brukBody)
 
         val response: ResponseEntity<Ressurs<Saksbehandler>> =
             restTemplate.exchange(
                 uri,
-                HttpMethod.GET,
-                HttpEntity<String>(headers),
+                if (brukBody) HttpMethod.POST else HttpMethod.GET,
+                oppslagsEntity(navIdent, brukBody),
             )
+        assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
         val saksbehandler = response.body!!.data!!
         assertThat(saksbehandler.fornavn).isEqualTo("Bob")
         assertThat(saksbehandler.etternavn).isEqualTo("Burger")
@@ -127,8 +89,9 @@ class SaksbehandlerControllerTest : OppslagSpringRunnerTest() {
         assertThat(saksbehandler.enhet).isEqualTo("4415")
     }
 
-    @Test
-    fun `skal kalle korrekt tjeneste for henting av grupper på navident`() {
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun `skal kalle korrekt tjeneste for henting av grupper på navident`(brukBody: Boolean) {
         val navIdent = "B857496"
         val azureId = UUID.randomUUID()
         stubFor(
@@ -176,25 +139,73 @@ class SaksbehandlerControllerTest : OppslagSpringRunnerTest() {
                         ),
                 ),
         )
-        val uri =
-            UriComponentsBuilder
-                .fromUriString(localhost(BASE_URL))
-                .pathSegment(navIdent)
-                .pathSegment("grupper")
-                .toUriString()
+        val uri = oppslagsUri(navIdent, brukBody, grupper = true)
 
         val response: ResponseEntity<Ressurs<SaksbehandlerGrupper>> =
             restTemplate.exchange(
                 uri,
-                HttpMethod.GET,
-                HttpEntity<String>(headers),
+                if (brukBody) HttpMethod.POST else HttpMethod.GET,
+                oppslagsEntity(navIdent, brukBody),
             )
 
+        assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
         val azureAdMemberOfResponse = response.body!!.data!!
 
         assertThat(azureAdMemberOfResponse.value.size).isEqualTo(1)
         assertThat(azureAdMemberOfResponse.value[0].displayName).isEqualTo("ENHET_2103")
     }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["", "{}", "{\"navIdent\":null}", "{\"navIdent\":{}}"])
+    fun `nye oppslag krever body med navIdent`(body: String) {
+        headers.contentType = MediaType.APPLICATION_JSON
+        listOf("", "/grupper").forEach { path ->
+            val response: ResponseEntity<Ressurs<Any>> =
+                restTemplate.exchange(
+                    localhost("$BASE_URL$path"),
+                    HttpMethod.POST,
+                    HttpEntity(body, headers),
+                )
+
+            assertThat(response.statusCode).isEqualTo(HttpStatus.BAD_REQUEST)
+            assertThat(response.body?.status).isEqualTo(Ressurs.Status.FEILET)
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["", "/grupper"])
+    fun `nye oppslag krever token`(path: String) {
+        headers.clear()
+        headers.contentType = MediaType.APPLICATION_JSON
+        val response: ResponseEntity<String> =
+            restTemplate.exchange(
+                localhost("$BASE_URL$path"),
+                HttpMethod.POST,
+                HttpEntity<String>(headers),
+            )
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.UNAUTHORIZED)
+    }
+
+    private fun oppslagsUri(
+        id: String,
+        brukBody: Boolean,
+        grupper: Boolean = false,
+    ): String =
+        if (brukBody) {
+            localhost(if (grupper) "$BASE_URL/grupper" else BASE_URL)
+        } else {
+            UriComponentsBuilder
+                .fromUriString(localhost(BASE_URL))
+                .pathSegment(id)
+                .apply { if (grupper) pathSegment("grupper") }
+                .toUriString()
+        }
+
+    private fun oppslagsEntity(
+        id: String,
+        brukBody: Boolean,
+    ) = HttpEntity(if (brukBody) SaksbehandlerRequest(id) else null, headers)
 
     companion object {
         const val BASE_URL = "/api/saksbehandler"
