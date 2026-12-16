@@ -77,9 +77,6 @@ spec:
           cluster: prod-gcp
         - application: familie-ef-proxy
           cluster: prod-fss
-        - application: entra-proxy
-          namespace: sikkerhetstjenesten
-          cluster: dev-gcp
     outbound:
       rules:
         - application: modiacontextholder
@@ -88,6 +85,9 @@ spec:
           namespace: nais-system
         - application: skjermede-personer-pip
           namespace: nom
+        - application: entra-proxy
+          namespace: sikkerhetstjenesten
+          cluster: dev-gcp
       external:
         - host: aareg-services.prod-fss-pub.nais.io
         - host: arbeid-og-inntekt.prod-fss-pub.nais.io

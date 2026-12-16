@@ -84,9 +84,6 @@ spec:
         - application: tokenx-token-generator
           namespace: nais
           cluster: dev-gcp
-        - application: entra-proxy
-          namespace: sikkerhetstjenesten
-          cluster: dev-gcp
     outbound:
       rules:
         - application: modiacontextholder
@@ -95,6 +92,9 @@ spec:
           namespace: nais-system
         - application: skjermede-personer-pip
           namespace: nom
+        - application: entra-proxy
+          namespace: sikkerhetstjenesten
+          cluster: dev-gcp
       external:
         - host: aareg-services.dev-fss-pub.nais.io
         - host: arbeid-og-inntekt-q2.dev-fss-pub.nais.io
