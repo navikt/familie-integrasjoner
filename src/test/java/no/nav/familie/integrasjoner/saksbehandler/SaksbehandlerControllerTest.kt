@@ -230,6 +230,19 @@ class SaksbehandlerControllerTest : OppslagSpringRunnerTest() {
         verifiserIngenGraphKall()
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = ["null", ""])
+    fun `skal returnere ikke funnet når Entra-proxy ikke har en saksbehandler`(svar: String) {
+        brukEntraProxy()
+        stubEntraProxy("/api/v1/ansatt/Z999999", svar)
+
+        val response = hentRåttSvar("Z999999")
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.NOT_FOUND)
+        assertThat(response.body).contains("Saksbehandler ikke funnet").doesNotContain("Z999999")
+        verifiserIngenGraphKall()
+    }
+
     @Test
     fun `skal mappe gruppe-ID og rollenavn fra Entra-proxy til dagens kontrakt`() {
         brukEntraProxy()
@@ -294,6 +307,20 @@ class SaksbehandlerControllerTest : OppslagSpringRunnerTest() {
         assertThat(loggingEvents.map { it.formattedMessage })
             .anySatisfy { assertThat(it).contains("/api/saksbehandler/{id}") }
             .allSatisfy { assertThat(it).doesNotContain(råttSvar, "Z999999") }
+        verifiserIngenGraphKall()
+    }
+
+    @Test
+    fun `skal videreføre ikke funnet fra Entra-proxy ved henting av grupper`() {
+        brukEntraProxy()
+        val råttSvar = "Privat svarinnhold fra teststubben"
+        stubEntraProxy("/api/v1/ansatt/tilganger/Z999999", råttSvar, HttpStatus.NOT_FOUND.value())
+
+        val response = hentRåttSvar("Z999999/grupper")
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.NOT_FOUND)
+        assertThat(response.body).doesNotContain(råttSvar, "Z999999")
+        verify(1, getRequestedFor(urlEqualTo("/api/v1/ansatt/tilganger/Z999999")))
         verifiserIngenGraphKall()
     }
 

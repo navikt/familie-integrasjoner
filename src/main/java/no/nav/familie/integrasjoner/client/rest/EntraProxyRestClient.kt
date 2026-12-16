@@ -25,7 +25,14 @@ class EntraProxyRestClient(
 
     fun hentSaksbehandler(navIdent: String): Saksbehandler {
         val kilde = "entra-proxy.saksbehandler"
-        val ansatt = hent<Ansatt>(kilde, navIdent)
+        val ansatt =
+            hent<Ansatt>(kilde, navIdent)
+                ?: throw OppslagException(
+                    message = "Saksbehandler ikke funnet",
+                    kilde = kilde,
+                    level = OppslagException.Level.MEDIUM,
+                    httpStatus = HttpStatus.NOT_FOUND,
+                )
         return Saksbehandler(
             navIdent = ansatt.navIdent,
             fornavn = ansatt.fornavn ?: throw ugyldigSvar(kilde),
@@ -37,7 +44,7 @@ class EntraProxyRestClient(
 
     fun hentGruppeneTilSaksbehandler(navIdent: String): SaksbehandlerGrupper {
         val kilde = "entra-proxy.grupper"
-        val grupper = hent<List<Gruppe?>>(kilde, navIdent, "tilganger")
+        val grupper = hent<List<Gruppe?>>(kilde, navIdent, "tilganger") ?: throw ugyldigSvar(kilde)
         return SaksbehandlerGrupper(
             value =
                 grupper.map { gruppe ->
@@ -51,7 +58,7 @@ class EntraProxyRestClient(
         kilde: String,
         navIdent: String,
         vararg segmenter: String,
-    ): T =
+    ): T? =
         try {
             val uriMal =
                 UriComponentsBuilder
@@ -77,7 +84,7 @@ class EntraProxyRestClient(
                         level = OppslagException.Level.MEDIUM,
                         httpStatus = httpStatus,
                     )
-                }.body<T>() ?: throw ugyldigSvar(kilde)
+                }.body<T>()
         } catch (e: OppslagException) {
             throw e
         } catch (e: Exception) {
