@@ -87,7 +87,6 @@ spec:
           namespace: nom
         - application: entra-proxy
           namespace: sikkerhetstjenesten
-          cluster: dev-gcp
       external:
         - host: aareg-services.prod-fss-pub.nais.io
         - host: arbeid-og-inntekt.prod-fss-pub.nais.io
