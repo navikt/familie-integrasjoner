@@ -92,6 +92,8 @@ spec:
           namespace: nais-system
         - application: skjermede-personer-pip
           namespace: nom
+        - application: entra-proxy
+          namespace: sikkerhetstjenesten
       external:
         - host: aareg-services.dev-fss-pub.nais.io
         - host: arbeid-og-inntekt-q2.dev-fss-pub.nais.io

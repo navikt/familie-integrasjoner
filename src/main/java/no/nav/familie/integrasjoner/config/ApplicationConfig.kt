@@ -1,5 +1,10 @@
 package no.nav.familie.integrasjoner.config
 
+import jakarta.servlet.FilterChain
+import jakarta.servlet.ServletRequest
+import jakarta.servlet.ServletResponse
+import jakarta.servlet.http.HttpServletRequest
+import jakarta.servlet.http.HttpServletRequestWrapper
 import no.nav.familie.log.NavSystemtype
 import no.nav.familie.log.filter.LogFilter
 import no.nav.familie.log.filter.RequestTimeFilter
@@ -40,7 +45,29 @@ class ApplicationConfig {
     fun requestTimeFilter(): FilterRegistrationBean<RequestTimeFilter> {
         logger.info("Registering RequestTimeFilter filter")
         val filterRegistration = FilterRegistrationBean<RequestTimeFilter>()
-        filterRegistration.setFilter(RequestTimeFilter())
+        filterRegistration.setFilter(
+            object : RequestTimeFilter() {
+                override fun doFilter(
+                    servletRequest: ServletRequest,
+                    servletResponse: ServletResponse,
+                    filterChain: FilterChain,
+                ) {
+                    val request = servletRequest as HttpServletRequest
+                    val uri = request.requestURI.removePrefix(request.contextPath)
+                    if (!uri.startsWith("/api/saksbehandler/")) {
+                        super.doFilter(request, servletResponse, filterChain)
+                        return
+                    }
+
+                    val loggSti = if (uri.endsWith("/grupper")) "/api/saksbehandler/{id}/grupper" else "/api/saksbehandler/{id}"
+                    val requestForLogging =
+                        object : HttpServletRequestWrapper(request) {
+                            override fun getRequestURI(): String = loggSti
+                        }
+                    super.doFilter(requestForLogging, servletResponse) { _, response -> filterChain.doFilter(request, response) }
+                }
+            },
+        )
         filterRegistration.order = 2
         return filterRegistration
     }

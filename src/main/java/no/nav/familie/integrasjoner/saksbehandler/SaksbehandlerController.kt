@@ -30,7 +30,7 @@ class SaksbehandlerController(
     @GetMapping(path = ["/{id}"])
     fun hentSaksbehandler(
         @PathVariable id: String,
-    ): Ressurs<Saksbehandler> { // id kan være azure-id, e-post eller nav-ident
+    ): Ressurs<Saksbehandler> { // Azure-ID og e-post støttes kun ved Graph-oppslag.
         return Ressurs.success(saksbehandlerService.hentSaksbehandler(id), "Hent saksbehandler OK")
     }
 
@@ -44,7 +44,7 @@ class SaksbehandlerController(
     @GetMapping(path = ["/{id}/grupper"])
     fun hentSaksbehandlerGrupper(
         @PathVariable id: String,
-    ): Ressurs<SaksbehandlerGrupper> { // id kan være azure-id, e-post eller nav-ident
+    ): Ressurs<SaksbehandlerGrupper> { // Azure-ID og e-post støttes kun ved Graph-oppslag.
         return Ressurs.success(saksbehandlerService.hentGruppeneTilSaksbehandler(id), "Hent saksbehandler grupper OK")
     }
 }

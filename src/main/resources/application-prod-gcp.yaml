@@ -17,3 +17,4 @@ REGOPPSLAG_URL: https://regoppslag.prod-fss-pub.nais.io
 SAF_SELVBETJENING_URL: https://safselvbetjening.prod-fss-pub.nais.io
 SAF_URL: https://saf.prod-fss-pub.nais.io
 SKYGGE_SAK_URL: https://sak.prod-fss-pub.nais.io
+ENTRA_PROXY_SCOPE: api://prod-gcp.sikkerhetstjenesten.entra-proxy/.default
