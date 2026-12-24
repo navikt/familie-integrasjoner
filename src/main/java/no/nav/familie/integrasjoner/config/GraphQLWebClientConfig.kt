@@ -51,7 +51,7 @@ class GraphQLWebClientConfig {
     @Component
     class ExchangeTokenXBearerTokenFilter(
         private val tokenXClient: TokenXClient,
-        @Value("\${SAF_TOKENX_SCOPE}") private val scope: String,
+        @param:Value("\${SAF_TOKENX_SCOPE}") private val scope: String,
     ) : ExchangeFilterFunction {
         override fun filter(
             request: ClientRequest,
@@ -72,8 +72,8 @@ class GraphQLWebClientConfig {
 
     @Component
     class ConsumerIdFilter(
-        @Value("\${credential.username:}") private val serviceUser: String,
-        @Value("\${application.name}") private val appName: String,
+        @param:Value("\${credential.username:}") private val serviceUser: String,
+        @param:Value("\${application.name}") private val appName: String,
     ) : ExchangeFilterFunction {
         override fun filter(
             request: ClientRequest,

@@ -24,9 +24,9 @@ import java.time.Duration
 
 @Service
 class SafSelvbetjeningClient(
-    @Qualifier("SafSelvbetjening") private val safSelvbetjeningGraphQLClient: GraphQLWebClient,
+    @param:Qualifier("SafSelvbetjening") private val safSelvbetjeningGraphQLClient: GraphQLWebClient,
     @Qualifier("safSelvbetjeningTokenXRestClient") restClient: RestClient,
-    @Value("\${SAF_SELVBETJENING_URL}") private val safSelvbetjeningURI: URI,
+    @param:Value("\${SAF_SELVBETJENING_URL}") private val safSelvbetjeningURI: URI,
 ) : DisposableBean {
     private val httpClient = lagJettyHttpClient(HENT_DOKUMENT_TIMEOUT)
     private val restClient = restClient.medTimeout(httpClient, HENT_DOKUMENT_TIMEOUT)

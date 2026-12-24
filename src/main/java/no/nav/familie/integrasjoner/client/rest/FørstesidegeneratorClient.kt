@@ -18,7 +18,7 @@ import java.net.URI
 
 @Component
 class FørstesidegeneratorClient(
-    @Value("\${FORSTESIDEGENERATOR_URL}") private val førstesidegeneratorURI: URI,
+    @param:Value("\${FORSTESIDEGENERATOR_URL}") private val førstesidegeneratorURI: URI,
     @Value("\${FORSTESIDEGENERATOR_SCOPE}") scope: String,
     entraIDRestClientFactory: EntraIDRestClientFactory,
 ) {

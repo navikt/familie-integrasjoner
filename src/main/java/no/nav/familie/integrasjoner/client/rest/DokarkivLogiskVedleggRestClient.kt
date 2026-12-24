@@ -17,11 +17,11 @@ import java.net.URI
 
 @Component
 class DokarkivLogiskVedleggRestClient(
-    @Value("\${DOKARKIV_V1_URL}") private val dokarkivUrl: URI,
+    @param:Value("\${DOKARKIV_V1_URL}") private val dokarkivUrl: URI,
     @Value("\${DOKARKIV_SCOPE}") scope: String,
     entraIDRestClientFactory: EntraIDRestClientFactory,
 ) {
-    private val restClient = entraIDRestClientFactory.lagHybridRestKlient(scope) { SikkerhetsContext.hentJwt().tokenValue!! }
+    private val restClient = entraIDRestClientFactory.lagHybridRestKlient(scope) { SikkerhetsContext.hentJwt().tokenValue }
 
     fun opprettLogiskVedlegg(
         dokumentInfoId: String,

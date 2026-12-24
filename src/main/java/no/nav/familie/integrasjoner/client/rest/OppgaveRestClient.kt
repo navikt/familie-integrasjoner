@@ -30,7 +30,7 @@ import kotlin.math.min
 
 @Component
 class OppgaveRestClient(
-    @Value("\${OPPGAVE_URL}") private val oppgaveBaseUrl: URI,
+    @param:Value("\${OPPGAVE_URL}") private val oppgaveBaseUrl: URI,
     @Value("\${OPPGAVE_SCOPE}") scope: String,
     entraIDRestClientFactory: EntraIDRestClientFactory,
 ) {

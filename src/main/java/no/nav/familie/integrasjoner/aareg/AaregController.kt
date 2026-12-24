@@ -27,8 +27,8 @@ class AaregController(
 
 class ArbeidsforholdRequest(
     val personIdent: String,
-    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+    @param:DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     val ansettelsesperiodeFom: LocalDate,
-    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+    @param:DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     val ansettelsesperiodeTom: LocalDate? = null,
 )

@@ -12,7 +12,7 @@ import java.net.URI
 
 @Component
 class KodeverkClient(
-    @Value("\${KODEVERK_URL}") private val kodeverkUri: URI,
+    @param:Value("\${KODEVERK_URL}") private val kodeverkUri: URI,
     @Value("\${KODEVERK_SCOPE}") scope: String,
     entraIDRestClientFactory: EntraIDRestClientFactory,
 ) {

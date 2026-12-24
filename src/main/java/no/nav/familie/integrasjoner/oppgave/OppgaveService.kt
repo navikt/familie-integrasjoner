@@ -311,8 +311,8 @@ data class OppgaveByttEnhetOgTilordnetRessurs(
     val id: Long,
     val tildeltEnhetsnr: String,
     val versjon: Int,
-    @JsonInclude(JsonInclude.Include.ALWAYS) val mappeId: Long? = null,
-    @JsonInclude(JsonInclude.Include.ALWAYS) val tilordnetRessurs: String? = null,
+    @param:JsonInclude(JsonInclude.Include.ALWAYS) val mappeId: Long? = null,
+    @param:JsonInclude(JsonInclude.Include.ALWAYS) val tilordnetRessurs: String? = null,
     val endretAvEnhetsnr: String?,
 )
 

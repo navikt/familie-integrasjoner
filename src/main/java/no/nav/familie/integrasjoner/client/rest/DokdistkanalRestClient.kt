@@ -17,7 +17,7 @@ import java.net.URI
 
 @Component
 class DokdistkanalRestClient(
-    @Value("\${DOKDISTKANAL_URL}") private val dokdistkanalUri: URI,
+    @param:Value("\${DOKDISTKANAL_URL}") private val dokdistkanalUri: URI,
     @Value("\${DOKDISTKANAL_SCOPE}") scope: String,
     entraIDRestClientFactory: EntraIDRestClientFactory,
 ) {

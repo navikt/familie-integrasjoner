@@ -13,13 +13,13 @@ import java.net.URI
 
 @Component
 class ModiaContextHolderClient(
-    @Value("\${MODIA_CONTEXT_HOLDER_URL}") private val baseURI: URI,
+    @param:Value("\${MODIA_CONTEXT_HOLDER_URL}") private val baseURI: URI,
     @Value("\${MODIA_CONTEXT_HOLDER_SCOPE}") scope: String,
     entraIDRestClientFactory: EntraIDRestClientFactory,
 ) {
     private val restClient =
         entraIDRestClientFactory.lagOboRestKlient(scope) {
-            SikkerhetsContext.hentJwt()?.tokenValue ?: error("OBO-kall til ModiaContextHolder uten innlogget bruker")
+            SikkerhetsContext.hentJwt().tokenValue
         }
     private val contextUri = URI("$baseURI/api/context")
 

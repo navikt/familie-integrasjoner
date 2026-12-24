@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty
 import no.nav.familie.kontrakter.felles.Språkkode
 
 data class PostFørstesideRequest(
-    @JsonProperty("spraakkode")
+    @param:JsonProperty("spraakkode")
     val språkkode: Språkkode = Språkkode.NB,
     val adresse: Adresse? = null,
     val netsPostboks: String? = null,
@@ -17,9 +17,9 @@ data class PostFørstesideRequest(
     val vedleggsliste: List<String> = ArrayList(),
     val navSkjemaId: String? = null,
     val overskriftstittel: String? = null,
-    @JsonProperty("dokumentlisteFoersteside")
+    @param:JsonProperty("dokumentlisteFoersteside")
     val dokumentlisteFørsteside: List<String> = ArrayList(),
-    @JsonProperty("foerstesidetype")
+    @param:JsonProperty("foerstesidetype")
     val førstesidetype: Førstesidetype? = null,
     val enhetsnummer: String? = null,
     val arkivsak: Arkivsak? = null,

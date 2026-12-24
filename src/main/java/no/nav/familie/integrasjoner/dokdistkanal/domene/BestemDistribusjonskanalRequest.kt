@@ -11,6 +11,6 @@ data class BestemDistribusjonskanalRequest(
     val tema: Tema,
     val dokumenttypeId: String? = null,
     val erArkivert: Boolean? = null,
-    @JsonProperty("forsendelseStoerrelse")
+    @param:JsonProperty("forsendelseStoerrelse")
     val forsendelseStørrelse: Int? = null,
 )

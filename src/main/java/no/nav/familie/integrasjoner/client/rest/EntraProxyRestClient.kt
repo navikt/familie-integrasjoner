@@ -17,7 +17,7 @@ import java.util.UUID
 
 @Service
 class EntraProxyRestClient(
-    @Value("\${ENTRA_PROXY_URL}") private val baseUri: URI,
+    @param:Value("\${ENTRA_PROXY_URL}") private val baseUri: URI,
     @Value("\${ENTRA_PROXY_SCOPE}") scope: String,
     entraIDRestClientFactory: EntraIDRestClientFactory,
 ) {
