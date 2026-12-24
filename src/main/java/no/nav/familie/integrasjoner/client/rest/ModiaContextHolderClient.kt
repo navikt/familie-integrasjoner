@@ -19,7 +19,7 @@ class ModiaContextHolderClient(
 ) {
     private val restClient =
         entraIDRestClientFactory.lagOboRestKlient(scope) {
-            SikkerhetsContext.hentJwt()?.tokenValue ?: error("OBO-kall til ModiaContextHolder uten innlogget bruker")
+            SikkerhetsContext.hentJwt().tokenValue
         }
     private val contextUri = URI("$baseURI/api/context")
 
