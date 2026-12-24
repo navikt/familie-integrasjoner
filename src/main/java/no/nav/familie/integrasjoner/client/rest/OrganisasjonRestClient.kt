@@ -15,8 +15,8 @@ import java.net.URI
 
 @Component
 class OrganisasjonRestClient(
-    @Value("\${ORGANISASJON_URL}") private val organisasjonUri: URI,
-    @Qualifier("utenAuthHttpClient") private val restClient: RestClient,
+    @param:Value("\${ORGANISASJON_URL}") private val organisasjonUri: URI,
+    @param:Qualifier("utenAuthHttpClient") private val restClient: RestClient,
 ) {
     private fun nøkkelinfoUri(orgnr: String) =
         UriComponentsBuilder

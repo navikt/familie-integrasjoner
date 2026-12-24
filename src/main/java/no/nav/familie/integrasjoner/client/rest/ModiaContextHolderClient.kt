@@ -13,7 +13,7 @@ import java.net.URI
 
 @Component
 class ModiaContextHolderClient(
-    @Value("\${MODIA_CONTEXT_HOLDER_URL}") private val baseURI: URI,
+    @param:Value("\${MODIA_CONTEXT_HOLDER_URL}") private val baseURI: URI,
     @Value("\${MODIA_CONTEXT_HOLDER_SCOPE}") scope: String,
     entraIDRestClientFactory: EntraIDRestClientFactory,
 ) {

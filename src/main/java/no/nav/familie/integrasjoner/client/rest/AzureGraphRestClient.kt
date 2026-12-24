@@ -16,7 +16,7 @@ import java.net.URI
 
 @Service
 class AzureGraphRestClient(
-    @Value("\${AAD_GRAPH_API_URI}") private val aadGraphURI: URI,
+    @param:Value("\${AAD_GRAPH_API_URI}") private val aadGraphURI: URI,
     @Value("\${AAD_GRAPH_SCOPE}") scope: String,
     entraIDRestClientFactory: EntraIDRestClientFactory,
 ) {

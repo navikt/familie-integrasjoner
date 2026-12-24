@@ -31,7 +31,7 @@ import java.time.Duration
 
 @Component
 class DokarkivRestClient(
-    @Value("\${DOKARKIV_V1_URL}") private val dokarkivUrl: URI,
+    @param:Value("\${DOKARKIV_V1_URL}") private val dokarkivUrl: URI,
     @Value("\${DOKARKIV_SCOPE}") scope: String,
     entraIDRestClientFactory: EntraIDRestClientFactory,
 ) : DisposableBean {

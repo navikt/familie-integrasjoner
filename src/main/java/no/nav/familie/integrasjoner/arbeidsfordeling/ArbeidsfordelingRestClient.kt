@@ -14,9 +14,9 @@ import java.net.URI
 
 @Service
 class ArbeidsfordelingRestClient(
-    @Value("\${NORG2_URL}")
+    @param:Value("\${NORG2_URL}")
     private val norg2Uri: URI,
-    @Qualifier("utenAuthHttpClient")
+    @param:Qualifier("utenAuthHttpClient")
     private val restClient: RestClient,
 ) {
     fun hentEnhet(geografiskOmråde: String): NavKontorEnhet =

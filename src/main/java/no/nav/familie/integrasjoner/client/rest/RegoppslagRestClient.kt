@@ -19,7 +19,7 @@ import java.net.URI
 
 @Component
 class RegoppslagRestClient(
-    @Value("\${REGOPPSLAG_URL}") private val regoppslagUri: URI,
+    @param:Value("\${REGOPPSLAG_URL}") private val regoppslagUri: URI,
     @Value("\${REGOPPSLAG_SCOPE}") scope: String,
     entraIDRestClientFactory: EntraIDRestClientFactory,
 ) {

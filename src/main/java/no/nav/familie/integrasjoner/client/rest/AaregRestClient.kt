@@ -20,7 +20,7 @@ import java.time.LocalDate
 
 @Component
 class AaregRestClient(
-    @Value("\${AAREG_URL}") private val aaregUrl: URI,
+    @param:Value("\${AAREG_URL}") private val aaregUrl: URI,
     @Value("\${AAREG_SCOPE}") scope: String,
     entraIDRestClientFactory: EntraIDRestClientFactory,
 ) {

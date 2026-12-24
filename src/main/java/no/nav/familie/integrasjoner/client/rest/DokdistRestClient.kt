@@ -17,7 +17,7 @@ import java.net.URI
 
 @Component
 class DokdistRestClient(
-    @Value("\${DOKDIST_URL}") private val dokdistUri: URI,
+    @param:Value("\${DOKDIST_URL}") private val dokdistUri: URI,
     @Value("\${DOKDIST_SCOPE}") scope: String,
     entraIDRestClientFactory: EntraIDRestClientFactory,
 ) {
