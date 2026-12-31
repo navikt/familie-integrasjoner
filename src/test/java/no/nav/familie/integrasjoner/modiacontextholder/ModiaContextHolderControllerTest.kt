@@ -56,7 +56,7 @@ class ModiaContextHolderControllerTest : OppslagSpringRunnerTest() {
 
         assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
         assertThat(response.body?.status).isEqualTo(Ressurs.Status.SUKSESS)
-        assertThat(response.body?.data?.aktivBruker).isEqualTo("13025514402")
+        assertThat(response.body?.data?.aktivBruker).isEqualTo("13425549884")
         assertThat(response.body?.data?.aktivEnhet).isEqualTo("0000")
     }
 
@@ -81,7 +81,7 @@ class ModiaContextHolderControllerTest : OppslagSpringRunnerTest() {
 
         assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
         assertThat(response.body?.status).isEqualTo(Ressurs.Status.SUKSESS)
-        assertThat(response.body?.data?.aktivBruker).isEqualTo("13025514402")
+        assertThat(response.body?.data?.aktivBruker).isEqualTo("13425549884")
         assertThat(response.body?.data?.aktivEnhet).isEqualTo("0000")
     }
 
@@ -135,10 +135,10 @@ class ModiaContextHolderControllerTest : OppslagSpringRunnerTest() {
     private fun modiaResponse(): String =
         jsonMapper.writeValueAsString(
             ModiaContextHolderResponse(
-                aktivBruker = "13025514402",
+                aktivBruker = "13425549884",
                 aktivEnhet = "0000",
             ),
         )
 
-    private fun dto() = ModiaContextHolderNyAktivBrukerDto(personIdent = "13025514402")
+    private fun dto() = ModiaContextHolderNyAktivBrukerDto(personIdent = "13425549884")
 }

@@ -25,6 +25,6 @@ class ModiaContextHolderTestConfig {
     private fun modiaResponse(): ModiaContextHolderResponse =
         ModiaContextHolderResponse(
             aktivEnhet = "0300",
-            aktivBruker = "13025514402",
+            aktivBruker = "13425549884",
         )
 }
